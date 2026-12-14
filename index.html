@@ -710,7 +710,8 @@ footer::before{display:none}
     <h2>아동 등록</h2>
     <div id="kidList"></div>
     <h3 id="kFormT">새 아동 등록</h3>
-    <div class="row"><input id="kName" placeholder="이름 또는 별명" maxlength="20" style="flex:2 1 160px"><input id="kAge" placeholder="나이·학년 (예: 6세, 초1)" maxlength="12" style="flex:1 1 120px"></div>
+    <div class="row"><input id="kName" placeholder="이름 또는 별명" maxlength="20" style="flex:1 1 100%"></div>
+    <div class="row kbio"><label>생년월일<input id="kBirth" type="date"></label><label>나이<input id="kAge" placeholder="예: 6" inputmode="numeric" maxlength="3"><small id="kAgeHint"></small></label><label>학년<select id="kGrade"><option value="">선택 안 함</option><option>어린이집</option><option>유치원</option><option>초1</option><option>초2</option><option>초3</option><option>초4</option><option>초5</option><option>초6</option><option>중학생 이상</option></select></label></div>
     <h3>음소</h3><div class="seg" id="kG"></div>
     <div><h3>목표음</h3><div class="seg" id="kPh"></div></div>
     <div><h3>위치</h3><div class="seg" id="kPos"></div></div>
@@ -721,6 +722,9 @@ footer::before{display:none}
   </div>
 </div>
 <style>
+.kbio label{flex:1 1 140px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.kbio input,.kbio select{width:100%;box-sizing:border-box;font:inherit;font-size:18px;border:3px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);color:var(--ink);min-height:48px}
+.kbio small{font-size:13px;opacity:.75;min-height:16px}
 .kid{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:3px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
 .kid.on{background:#c9f2d6;color:#3b2f1e}
 .kid .kn{flex:1 1 160px;font-family:Jua,sans-serif;font-size:21px}
@@ -1237,7 +1241,7 @@ function renderPaper(){
   const tg=[...new Set(SS.map(x=>`${x.ph} ${x.pos}`))].join(', ')||'-';
   let h=`<div class="pbrand"><span><span style="color:#ff6b5e">●</span><span style="color:#f2b632">●</span><span style="color:#3ccf7a">●</span> 신호등 소리 놀이터</span><span>@slp_signal</span></div>
   <h1>조음 정오반응 기록지</h1>
-  <div class="info"><div><small>이름</small><input class="fill" data-k="name" value="${esc(m.name||(ko?ko.name+(ko.age?` (${ko.age})`:''):(kf&&kf!=='all'&&SS[0]?SS[0].kn:'')))}"></div><div><small>날짜</small>${kday(day)}</div><div><small>치료사</small><input class="fill" data-k="th" value="${esc(m.th||'')}"></div><div><small>목표음</small>${esc(tg)}</div></div>`;
+  <div class="info"><div><small>이름</small><input class="fill" data-k="name" value="${esc(m.name||(ko?ko.name+(ageTxt(ko)?` (${ageTxt(ko)})`:''):(kf&&kf!=='all'&&SS[0]?SS[0].kn:'')))}"></div><div><small>날짜</small>${kday(day)}</div><div><small>치료사</small><input class="fill" data-k="th" value="${esc(m.th||'')}"></div><div><small>목표음</small>${esc(tg)}</div></div>`;
   if(!SS.length){$('paper').innerHTML=h+'<p class="pempty">이 날은 아직 기록이 없어요. 게임을 하면 여기에 쌓여요.</p>';bindFill();return}
   const rows=['낱말','구','문장','이야기'].map(lv=>{const ss=SS.filter(x=>x.lv===lv||lv==='낱말'&&x.lv==='단어');if(!ss.length)return '';const c=calc(ss.flatMap(x=>x.items));return `<tr><td>${lv}</td><td class="l">${[...new Set(ss.map(x=>x.game))].join(', ')}</td><td>${c.k}</td><td>${c.f}/${c.k}</td><td>${c.o}/${c.n}</td><td>${c.c}</td><td><b>${c.p}%</b></td></tr>`}).join('');
   const all=calc(SS.flatMap(x=>x.items));
@@ -1445,34 +1449,38 @@ let KIDS=[],KID='',kform=null,kedit=null,kdel=null;
 try{KIDS=JSON.parse(localStorage.getItem('sori-play-kids')||'[]');KID=localStorage.getItem('sori-play-kid')||''}catch(e){}
 KIDS.forEach(k=>{if(!k.t)k.t={g:'j',ph:k.ph&&k.ph.length?k.ph:['ㅈ','ㅉ','ㅊ'],pos:!k.pos||k.pos==='모두'?['어두','어중']:[k.pos]};k.t.pos=fixPos(k.t.g,k.t.pos)});
 const saveKids=()=>{try{localStorage.setItem('sori-play-kids',JSON.stringify(KIDS));localStorage.setItem('sori-play-kid',KID)}catch(e){}};
+const manAge=b=>{if(!b)return null;const d=new Date(b+'T00:00:00'),t=new Date();if(isNaN(d))return null;let a=t.getFullYear()-d.getFullYear();if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;return a<0?null:a};
+const ageTxt=k=>{if(!k)return '';const a=manAge(k.birth);const parts=[];if(a!==null)parts.push(`만 ${a}세`);else if(k.ageN)parts.push(`만 ${k.ageN}세`);else if(k.age)parts.push(k.age);if(k.grade)parts.push(k.grade);return parts.join(' · ')};
 function kidObj(){return KIDS.find(k=>k.id===KID)||null}
 function kidBtn(){const k=kidObj(),t=k?`👤 ${k.name} · ${tLab(k.t)}`:'👤 아동 선택 안 함';$('kidTag').textContent=t;$('menuKid').textContent=t;$('phKid').textContent=t}
 function useKid(id){KID=id;const k=kidObj();if(k){R=JSON.parse(JSON.stringify(k.t));save()}saveKids();kidBtn()}
 function kidSeg(){tgtChips(kform,['kG','kPh','kPos'],kidSeg,false)}
 function kidForm(k){kedit=k?k.id:null;kform=JSON.parse(JSON.stringify(k?k.t:R));
-  $('kName').value=k?k.name:'';$('kAge').value=k?k.age||'':'';$('kMemo').value=k?k.memo||'':'';
+  $('kName').value=k?k.name:'';$('kBirth').value=k?k.birth||'':'';$('kAge').value=k?(manAge(k.birth)??k.ageN??''):'';$('kGrade').value=k?k.grade||'':'';ageSync();$('kMemo').value=k?k.memo||'':'';
   $('kFormT').textContent=k?`${k.name} 정보 고치기`:'새 아동 등록';$('kSave').textContent=k?'고친 내용 저장':'등록하기';$('kNew').hidden=!k;kidSeg()}
 const kcount=()=>LOG.reduce((m,x)=>(x.kid&&(m[x.kid]=(m[x.kid]||0)+1),m),{});
 function kidList(){
   const n=kcount();
-  $('kidList').innerHTML=KIDS.length?KIDS.map(k=>`<div class="kid${k.id===KID?' on':''}"><div class="kn">${esc(k.name)}${k.age?` <small style="display:inline">(${esc(k.age)})</small>`:''}<small>${esc(tLab(k.t))} · 기록 ${n[k.id]||0}회${k.memo?` · ${esc(k.memo)}`:''}</small></div>
+  $('kidList').innerHTML=KIDS.length?KIDS.map(k=>`<div class="kid${k.id===KID?' on':''}"><div class="kn">${esc(k.name)}${ageTxt(k)?` <small style="display:inline">(${esc(ageTxt(k))})</small>`:''}<small>${esc(tLab(k.t))} · 기록 ${n[k.id]||0}회${k.memo?` · ${esc(k.memo)}`:''}</small></div>
     <button data-k="edit" data-id="${esc(k.id)}">고치기</button><button data-k="del" data-id="${esc(k.id)}">${kdel===k.id?'한 번 더 누르면 삭제':'삭제'}</button></div>`).join(''):'<p class="msg">아직 등록한 아동이 없어요.</p>';
 }
 $('kidList').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const id=b.dataset.id,k=KIDS.find(x=>x.id===id);
   if(b.dataset.k==='edit'){kidForm(k);$('kName').focus()}
   else if(b.dataset.k==='del'){if(kdel!==id){kdel=id;kidList();return}KIDS=KIDS.filter(x=>x.id!==id);if(KID===id)KID='';kdel=null;saveKids();kidBtn();kidList();kidForm(null);$('kMsg').textContent=`${k.name}을(를) 지웠어요. 지난 기록은 기록지에 남아 있어요.`}};
 $('kSave').onclick=()=>{const name=$('kName').value.trim();if(!name){$('kMsg').textContent='이름이나 별명을 적어 주세요.';return}
-  const data={name,age:$('kAge').value.trim(),memo:$('kMemo').value.trim(),t:JSON.parse(JSON.stringify(kform))};
+  const bd=$('kBirth').value,an=$('kAge').value.trim().replace(/[^0-9]/g,'');const data={name,birth:bd,ageN:bd?'':an,age:(bd||an)?'':((KIDS.find(x=>x.id===kedit)||{}).age||''),grade:$('kGrade').value,memo:$('kMemo').value.trim(),t:JSON.parse(JSON.stringify(kform))};
   if(kedit){const k=KIDS.find(x=>x.id===kedit);Object.assign(k,data);LOG.forEach(x=>{if(x.kid===k.id)x.kn=k.name});saveLog();if(KID===k.id)useKid(k.id);$('kMsg').textContent=`${name} 정보를 고쳤어요.`}
   else{const id='k'+Date.now().toString(36);KIDS.push({id,...data});$('kMsg').textContent=`${name}을(를) 등록했어요. '아동 선택'에서 골라 시작하세요.`}
   saveKids();kidBtn();kidList();kidForm(null)};
 $('kNew').onclick=()=>kidForm(null);
+function ageSync(){const a=manAge($('kBirth').value);if(a!==null){$('kAge').value=a;$('kAge').readOnly=true;$('kAgeHint').textContent=`만 ${a}세 (생년월일로 계산)`}else{$('kAge').readOnly=false;$('kAgeHint').textContent=$('kBirth').value?'':'생년월일을 넣으면 만 나이가 자동으로 나와요'}}
+$('kBirth').oninput=ageSync;
 function openKids(){kdel=null;kidList();kidForm(null);$('kids').classList.add('on')}
 $('tKid').onclick=openKids;
 $('kClose').onclick=()=>$('kids').classList.remove('on');
 $('kids').onclick=e=>{if(e.target.id==='kids')$('kids').classList.remove('on')};
 function openPick(){const n=kcount();
-  $('pkList').innerHTML=KIDS.length?KIDS.map(k=>`<button class="pkb${k.id===KID?' on':''}" data-id="${esc(k.id)}"><span style="font-size:34px">🧒</span><span><b>${esc(k.name)}${k.age?` <small style="display:inline">(${esc(k.age)})</small>`:''}</b><small>${esc(tLab(k.t))} · 기록 ${n[k.id]||0}회</small></span></button>`).join(''):'<p class="msg">아직 등록한 아동이 없어요. 새 아동을 등록하거나 아동 없이 놀 수 있어요.</p>';
+  $('pkList').innerHTML=KIDS.length?KIDS.map(k=>`<button class="pkb${k.id===KID?' on':''}" data-id="${esc(k.id)}"><span style="font-size:34px">🧒</span><span><b>${esc(k.name)}${ageTxt(k)?` <small style="display:inline">(${esc(ageTxt(k))})</small>`:''}</b><small>${esc(tLab(k.t))} · 기록 ${n[k.id]||0}회</small></span></button>`).join(''):'<p class="msg">아직 등록한 아동이 없어요. 새 아동을 등록하거나 아동 없이 놀 수 있어요.</p>';
   $('pk').classList.add('on')}
 $('tPick').onclick=openPick;
 $('pkList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;useKid(b.dataset.id);$('pk').classList.remove('on');freeGuard();gOK(R.g)&&kidObj()&&gOK(kidObj().t.g)?openMenu():openPhon()};
