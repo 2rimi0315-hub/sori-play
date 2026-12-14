@@ -1078,6 +1078,14 @@ const COLORS=['#ff8fa3','#7cc6fe','#8fd694','#ffd166','#c3a6ff','#ffa96b','#6ee0
 const ALL={w:[],p:[],n:[]};
 GR.forEach(G=>['w','p','n'].forEach(k=>ALL[k].push(...D(G[k]))));
 for(const k in ALL){const m=new Map();ALL[k].forEach(x=>m.set(x.t,x));ALL[k]=[...m.values()]}
+/* 무의미 낱말(1~2음절) 만들기 */
+const CHO_I=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],JUNG_I=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'],JONG_I=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const syl=(c,v,j)=>String.fromCharCode(0xAC00+(CHO_I.indexOf(c)*21+JUNG_I.indexOf(v))*28+JONG_I.indexOf(j||''));
+const NV=['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ','ㅐ'],NSAFE={'ㄱ':'ㅂ','ㄷ':'ㄱ','ㅂ':'ㄱ','ㄴ':'ㅁ','ㄹ':'ㅁ','ㅁ':'ㄴ','ㅇ':'ㅁ'};
+ALL.x=[];{const real=new Set([...ALL.w.map(x=>x.t),'고모','이미','아마','어머','애매','이리','이사','아파','아차','아하','아가','우주','이모','조모','아니','어서','이비','부부','무무','노모','모모','마마','하마','기미','구두','더더','두부','아빠','오빠','이마','미미','나무']);
+GR.forEach(G=>{const used=[...G.ph,...G.jong],F=used.includes('ㅁ')?'ㄴ':'ㅁ',P=gpos(G),add=(t,p)=>{if(!real.has(t)&&!ALL.x.some(x=>x.t===t&&x.g===G.id))ALL.x.push({t,e:'🗣️',g:G.id,nw:p})};
+  G.ph.forEach(c=>NV.forEach(v=>{if(P.includes('어두')){add(syl(c,v),'어두');add(syl(c,v)+syl(F,v),'어두')}if(P.includes('어중'))add(syl('ㅇ',v)+syl(c,v),'어중')}));
+  G.jong.forEach(j=>NV.forEach(v=>{if(P.includes('어말종성')){add(syl('ㅇ',v,j),'어말종성');add(syl(F,v)+syl(F,v,j),'어말종성')}if(P.includes('어중종성'))add(syl('ㅇ',v,j)+syl(NSAFE[j]===F&&j!=='ㄴ'?'ㅂ':NSAFE[j],'ㅏ'),'어중종성')}))});}
 const full=id=>{const G=grp(id);return {g:id,ph:[...G.ph],pos:gpos(G)}};
 let S={syl:'전체',goal:10,snd:true,cuts:4,R:{g:'j',ph:['ㅈ','ㅉ','ㅊ'],pos:['어두','어중']}};
 let custom=[];
@@ -1093,8 +1101,8 @@ const posL=(G,p)=>p==='어중종성'?'어중 종성':p==='어말종성'?'어말 
 const tLab=t=>{const G=grp(t.g);if(!G)return '-';const ini=t.pos.filter(p=>p==='어두'||p==='어중'),jo=t.pos.filter(p=>p!=='어두'&&p!=='어중').map(p=>p==='어중종성'?'어중':p==='어말종성'?'어말':'');return [ini.length?`${t.ph.join('·')} ${ini.join('·')} 초성`:'',jo.length?`${[...new Set(jo)].filter(Boolean).join('·')} 종성 ${jname(G)}`:''].filter(Boolean).join(' / ')};
 function items(k,r){r=r||R;
   if(k==='s')return grp(r.g).t;
-  let a=[...ALL[k],...(k==='w'?custom:[])].filter(x=>hitIdx(x.t,r).size);
-  if(k==='w'&&(r.syl||S.syl)!=='전체')a=a.filter(x=>[...x.t].length===+(r.syl||S.syl));
+  let a=[...ALL[k],...(k==='w'?custom:[])].filter(x=>(k!=='x'||x.g===r.g)&&hitIdx(x.t,r).size);
+  if((k==='w'||k==='x')&&(r.syl||S.syl)!=='전체')a=a.filter(x=>[...x.t].length===+(r.syl||S.syl));
   if(r.cnt==='1')a=a.filter(x=>hitIdx(x.t,r).size===1);else if(r.cnt==='2')a=a.filter(x=>hitIdx(x.t,r).size>=2);
   if(r.pick&&r.pick.length&&r.pickK===k){const p=a.filter(x=>r.pick.includes(x.t));if(p.length)a=p}
   const m=new Map();a.forEach(x=>m.set(x.t,x));return [...m.values()];
@@ -1552,12 +1560,13 @@ Object.assign(GM,{
  claw:{name:'인형 뽑기',desc:'집게로 인형을 뽑아요',art:'🧸',ui:'claw_machine',c:'#fde2ec',bag:'뽑은 인형',hint:'집게를 움직이고 잡기를 눌러요!',start:claw,isNew:1},
  puzzle:{name:'그림 퍼즐',desc:'조각을 열면 그림이 보여요',art:'🧩',pic:'퍼즐',c:'#efe3fb',bag:'연 조각',hint:'조각을 눌러요!',start:puzzle,isNew:1}});
 
-const LVS=[{lv:'낱말',k:'w',c:'#fde2df',d:'#d9695e',img:'r029',desc:'1~3음절 낱말을 말해요.'},
+const LVS=[{lv:'무의미',k:'x',c:'#efe3fb',d:'#8a6bc9',img:'r206',desc:'1~2음절 무의미 낱말을 따라 말해요.'},
+ {lv:'낱말',k:'w',c:'#fde2df',d:'#d9695e',img:'r029',desc:'1~3음절 낱말을 말해요.'},
  {lv:'구',k:'p',c:'#fff0bf',d:'#b9862a',img:'r022',desc:'두 낱말로 된 구를 말해요.'},
  {lv:'문장',k:'n',c:'#e1f2dc',d:'#3f8f55',img:'r083',desc:'짧은 문장을 말해요.'},
  {lv:'이야기',k:'s',c:'#dfe9f7',d:'#4f7fb8',img:'r277',desc:'장면이 이어지는 4컷·6컷 그림 이야기를 말해요.'}];
 const lvGames=L=>L.k==='s'?['book','train']:WGAMES;
-let curLv=0,PO=null;
+let curLv=1,PO=null;
 const imgT=(w,e)=>{const id=WIMG[w];return id?`<img src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${esc(e||'⭐')}'))">`:(e||'⭐')};
 function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
 function tabs(id,cb){$(id).innerHTML=LVS.map((L,i)=>`<button data-l="${i}" aria-pressed="${i===curLv}" class="${lvOK(i)?'':'lock'}" style="--c:${L.c}">${i+1}. ${L.lv}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(!lvOK(+b.dataset.l))return lockMsg();curLv=+b.dataset.l;cb()}}
@@ -1566,7 +1575,7 @@ $('lvCards').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(!l
 const exPick=L=>{const s=L.filter(x=>picId(x.t)),one=s.filter(x=>{const n=[...x.t].length;return n>=2&&n<=3});return one[0]||s[0]||L[0]||null};
 const hlx=(t,h)=>[...t].map((c,i)=>h.has(i)?`<em>${esc(c)}</em>`:esc(c)).join('');
 const GC=['#fde2df','#fff0bf','#e1f2dc','#dfe9f7','#efe3fb','#ffe3c9','#d9f3ef','#fbe0ee','#e6f0c9','#f3e6d6'];
-const UNIT={w:'낱말',p:'구',n:'문장'};
+const UNIT={x:'무의미',w:'낱말',p:'구',n:'문장'};
 function openPhon(){
   stop();g=null;$('res').classList.remove('on');kidBtn();tabs('phTabs',openPhon);const L=LVS[curLv];
   $('phGrid').innerHTML=GR.map((G,i)=>{const ex=exPick(items('w',G.ph.length?{g:G.id,ph:[...G.ph],pos:['어두'],syl:'전체'}:{...full(G.id),syl:'전체'}));
@@ -1582,8 +1591,8 @@ $('phGrid').onclick=e=>{const lk=e.target.closest('[data-lock="1"]');if(lk)retur
 $('phBack').onclick=()=>goHome();
 const PC={'어두':'#fde2df','어중':'#fff0bf','어중종성':'#e1f2dc','어말종성':'#dfe9f7'};
 const PN={'어두':'어두 초성','어중':'어중 초성','어중종성':'어중 종성','어말종성':'어말 종성'};
-const poR=(pos,o)=>({g:PO.g,ph:PO.ph,pos,syl:LVS[curLv].k==='w'?PO.syl:'전체',cnt:PO.cnt,...(o||{})});
-const cellN=(pos,syl)=>items(LVS[curLv].k,poR(pos,{syl:LVS[curLv].k==='w'?syl:'전체',pick:PO.pick,pickK:LVS[curLv].k})).length;
+const poR=(pos,o)=>({g:PO.g,ph:PO.ph,pos,syl:'wx'.includes(LVS[curLv].k)?PO.syl:'전체',cnt:PO.cnt,...(o||{})});
+const cellN=(pos,syl)=>items(LVS[curLv].k,poR(pos,{syl:'wx'.includes(LVS[curLv].k)?syl:'전체',pick:PO.pick,pickK:LVS[curLv].k})).length;
 function openPosi(gid,ph){const G=grp(gid),k=LVS[curLv].k;
   const av=posAvail(G,ph).filter(p=>items(k,{g:gid,ph,pos:[p],syl:'전체'}).length>=3);
   const prev=R.g===gid&&R.ph.join()===ph.join()?R.pos.filter(p=>av.includes(p)):[];
@@ -1593,7 +1602,7 @@ function renderPosi(){
   $('poCrumb').textContent=`${L.lv} 연습 / ${nm} / 위치`;$('poTitle').textContent=`${nm} 소리는 어디에 있나요?`;
   $('poGrid').innerHTML=PO.av.map(p=>{const ex=exPick(items('w',{g:PO.g,ph:PO.ph,pos:[p],syl:'전체'})),hit=ex?hitIdx(ex.t,{g:PO.g,ph:PO.ph,pos:[p]}):new Set();
     return `<button class="poc" data-p="${p}" aria-pressed="${PO.sel.has(p)}" style="--c:${PC[p]}"><span class="row">${ex?`<span class="syl">${[...ex.t].map((c,i)=>`<i class="${hit.has(i)?'hit':''}">${esc(c)}</i>`).join('')}</span>${pic(ex)}`:''}</span><b>${PN[p]}</b><span class="ex">${ex?hlx(ex.t,hit):''}</span><small>${UNIT[L.k]} ${cellN([p],PO.syl)}개</small></button>`}).join('')||'<p class="empty">이 소리로 연습할 자료가 없어요.</p>';
-  $('poSylW').hidden=L.k!=='w';
+  $('poSylW').hidden=!'wx'.includes(L.k);
   chips('poSyl',[['전체','전체'],['1','1음절'],['2','2음절'],['3','3음절']],v=>PO.syl===v,v=>PO.syl=v,renderPosi);
   chips('stGoal',[5,8,10,15,20].map(v=>[v,v+'개']),v=>S.goal===+v,v=>{S.goal=+v;save()},renderPosi);
   chips('stCnt',[['전체','상관없음'],['1','1번'],['2','2번 이상']],v=>PO.cnt===v,v=>PO.cnt=v,renderPosi);
@@ -1683,7 +1692,7 @@ const isFree=()=>{try{return localStorage.getItem('sori-play-pro')!==PRO_CODE}ca
 const lvOK=i=>!isFree()||LVS[i].k==='w',gOK=id=>!isFree()||id===FREE_G;
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
 const lockMsg=()=>toast('무료 체험판은 ㅈ·ㅉ·ㅊ 낱말만 할 수 있어요');
-function freeGuard(){if(!isFree())return;if(!lvOK(curLv))curLv=0;if(R.g!==FREE_G)R={g:FREE_G,ph:['ㅈ','ㅉ','ㅊ'],pos:['어두','어중'],syl:'전체'}}
+function freeGuard(){if(!isFree())return;if(!lvOK(curLv))curLv=LVS.findIndex(L=>L.k==='w');if(R.g!==FREE_G)R={g:FREE_G,ph:['ㅈ','ㅉ','ㅊ'],pos:['어두','어중'],syl:'전체'}}
 function proUI(){const f=isFree();$('freeBar').hidden=!f;$('proMsg').textContent=f?'지금은 무료 체험판(ㅈ·ㅉ·ㅊ 낱말)이에요. 코드를 넣으면 모든 음소와 단계가 열려요.':'전체 버전이 열려 있어요.';$('proRow').hidden=!f;renderHome()}
 $('proBtn').onclick=()=>{if($('proCode').value.trim()===PRO_CODE){try{localStorage.setItem('sori-play-pro',PRO_CODE)}catch(e){}$('proCode').value='';proUI();toast('전체 버전이 열렸어요!')}else $('proMsg').textContent='코드가 맞지 않아요.'};
 try{speechSynthesis.getVoices()}catch(e){}
