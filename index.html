@@ -810,6 +810,38 @@ footer::before{display:none}
   .hole.up .ml .sign{top:-60px}
   .pz{width:calc(100vw - 28px)}
 }
+
+/* ---- 인형 뽑기 ---- */
+.cwrap{display:grid;justify-items:center;gap:10px;width:100%}
+.cm{position:relative;width:min(380px,82vw,calc((100vh - 290px)/1.5));aspect-ratio:1024/1536}
+.cmimg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 0 rgba(59,47,30,.15))}
+.csign{position:absolute;left:18%;right:18%;top:6.5%;height:11%;display:grid;place-items:center;font:400 clamp(18px,5.4vw,28px) Jua,sans-serif;color:#d9695e;text-shadow:0 2px 0 #fffdf4}
+.cglass{position:absolute;left:10.4%;top:23.8%;width:79.2%;height:38.4%;cursor:pointer}
+.cclaw{position:absolute;top:0;width:24%;transform:translateX(-50%);transition:left .35s ease;z-index:3;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.cclaw.slow{transition:left .8s ease-in-out}
+.ccable{display:block;width:4px;height:4%;background:#8a8a8a;border:1px solid #6b6b6b;transition:height .85s ease-in-out;min-height:2px}
+.cclaw{height:100%}
+.cclaw .ccable{height:2%}
+.cclaw.down .ccable{height:44%}
+.cclaw>img{width:100%;display:block;margin-top:-2px}
+.ctoy{position:absolute;bottom:2%;width:21%;transform:translateX(-50%);transition:left .3s;z-index:2;filter:drop-shadow(0 3px 0 rgba(59,47,30,.15))}
+.ctoy:nth-of-type(even){bottom:6%;z-index:1}
+.ctoy.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.ctoy.held{position:relative;bottom:auto;left:auto!important;width:92%;transform:none;margin-top:-46%;z-index:0}
+.ctoy.drop{animation:tdrop .55s ease-in forwards}
+@keyframes tdrop{to{transform:translateY(220%);opacity:0}}
+.cdoor{position:absolute;left:12.7%;top:80.6%;width:22.4%;height:10.4%;display:grid;place-items:center;pointer-events:none}
+.cdoor img{width:78%;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.cctl{display:flex;gap:14px;align-items:center}
+.cbtn{width:64px;height:64px;border-radius:50%;border:4px solid var(--line);background:#fffdf4;font-size:26px;box-shadow:0 5px 0 var(--line);touch-action:none;user-select:none;-webkit-user-select:none;color:#3b2f1e}
+.cbtn:active,.cgo:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.cgo{height:64px;padding:0 30px;border-radius:999px;border:4px solid var(--line);background:#ffd166;font:400 26px Jua,sans-serif;box-shadow:0 5px 0 var(--line);color:#3b2f1e}
+.cgo:disabled{opacity:.6}
+.cshelf{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:min(720px,100%);min-height:10px}
+.cs{position:relative;width:58px}.cs>img{width:100%;display:block}
+.cs i{position:absolute;right:-6px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:#fffdf4;border:2px solid var(--line);display:grid;place-items:center;font-size:16px;font-style:normal;overflow:hidden}
+.cs i .wimg{width:100%;height:100%;object-fit:contain}
+.cs.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 </style>
 <div class="modal" id="res" role="dialog" aria-label="결과">
   <div class="sheet">
@@ -1229,7 +1261,7 @@ $('copyBtn').onclick=()=>{
   try{navigator.clipboard.writeText(txt).then(()=>$('copyMsg').textContent='복사했어요. 회기 기록에 붙여 넣으세요.',()=>$('copyMsg').textContent='이 화면에서는 복사가 막혀 있어요.')}catch(e){$('copyMsg').textContent='이 화면에서는 복사가 막혀 있어요.'}
 };
 $('moreBtn').onclick=()=>{if(!g||g.def.k==='s')return;g.goal+=S.goal;$('res').classList.remove('on');view('game');
-  if([board,puzzle,wtrain,mole,balloon].includes(g.def.start)){const sc=$('scene');sc.onclick=null;g.def.start(sc)}
+  if([board,puzzle,wtrain,mole,balloon,claw].includes(g.def.start)){const sc=$('scene');sc.onclick=null;g.def.start(sc)}
   slots();hint(g.def.hint)};
 $('newBtn').onclick=()=>{const d=g&&g.def;$('res').classList.remove('on');if(d)start(d)};
 $('homeBtn').onclick=openMenu;
@@ -1402,6 +1434,42 @@ function balloon(sc){
   sky.onpointerdown=e=>{if(pend)return;const r=sky.getBoundingClientRect(),d=document.createElement('i');d.className='dart';d.style.left=(r.width-40)+'px';d.style.top=(r.height-40)+'px';sky.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(e.clientX-r.left-3)+'px';d.style.top=(e.clientY-r.top-3)+'px'}));setTimeout(()=>d.remove(),600)};
   sky.onclick=e=>{const b=e.target.closest('.bl');if(!b||pend||b.classList.contains('boom'))return;b.classList.add('boom');tone(900,.08,'square');judge(b._it,()=>b.remove(),()=>b.remove())};
 }
+/* ---------- 새 놀이: 인형 뽑기 ---------- */
+const TOYS=['bear','bunny','puppy','chick','cat','panda'];
+function claw(sc){
+  const SLOT=[13,31,50,69,87],DOOR=17.6;
+  const toyEl=(t,x)=>`<img class="ctoy" data-t="${t}" src="img/ui/toy_${t}.webp" alt="" style="left:${x}%">`;
+  const shelf=()=>g.got.map((x,i)=>`<span class="cs"><img src="img/ui/toy_${TOYS[i%6]}.webp" alt=""><i>${pic(x)}</i></span>`).join('');
+  sc.innerHTML=`<div class="cwrap"><div class="cm"><img class="cmimg" src="img/ui/claw_machine.webp" alt=""><b class="csign">인형 뽑기</b>
+    <div class="cglass" id="cg"><div class="cclaw" id="claw" style="left:50%"><i class="ccable" id="cable"></i><img id="cimg" src="img/ui/claw_open.webp" alt=""></div>${(()=>{const sh=shuffle(TOYS);return SLOT.map((x,i)=>toyEl(sh[i],x)).join('')})()}</div>
+    <div class="cdoor" id="cdoor"></div></div>
+    <div class="cctl"><button class="cbtn" id="cL" aria-label="왼쪽">◀</button><button class="cgo" id="cGo">잡기!</button><button class="cbtn" id="cR" aria-label="오른쪽">▶</button></div>
+    <div class="cshelf" id="cshelf">${shelf()}</div></div>`;
+  let cx=50,busy=false,hold=null;const claw=$('claw'),cg=$('cg');
+  const setX=x=>{cx=Math.max(8,Math.min(92,x));claw.style.left=cx+'%'};
+  const mv=d=>{if(busy)return;setX(cx+d)};
+  [['cL',-2.2],['cR',2.2]].forEach(([id,d])=>{const b=$(id);
+    b.onpointerdown=e=>{e.preventDefault();mv(d*2);clearInterval(hold);hold=setInterval(()=>mv(d),40)};
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearInterval(hold)))});
+  cg.onclick=e=>{if(busy||pend)return;const r=cg.getBoundingClientRect();setX((e.clientX-r.left)/r.width*100);tone(500,.05,'square')};
+  const refill=x=>{const used=[...cg.querySelectorAll('.ctoy')].map(t=>+t.style.left.replace('%',''));const free=SLOT.filter(s=>!used.some(u=>Math.abs(u-s)<6));const pos=free.length?free[0]:x;
+    const have=[...cg.querySelectorAll('.ctoy')].map(t=>t.dataset.t),opts=TOYS.filter(t=>!have.includes(t));cg.insertAdjacentHTML('beforeend',toyEl(pick(opts.length?opts:TOYS),pos));const t=cg.lastElementChild;t.classList.add('pop')};
+  $('cGo').onclick=()=>{if(busy||pend)return;const toys=[...cg.querySelectorAll('.ctoy')];if(!toys.length){refill(50);return}
+    busy=true;clearInterval(hold);$('cGo').disabled=true;
+    const t=toys.reduce((a,b)=>Math.abs(+b.style.left.replace('%','')-cx)<Math.abs(+a.style.left.replace('%','')-cx)?b:a);
+    const tx=+t.style.left.replace('%','');tone(330,.25,'triangle');
+    claw.classList.add('down');setX(tx);
+    later(()=>{$('cimg').src='img/ui/claw_closed.webp';tone(220,.08,'square');t.classList.add('held');claw.appendChild(t);t.style.left='50%'},900);
+    later(()=>{claw.classList.remove('down');tone(392,.2,'triangle')},1250);
+    later(()=>{claw.classList.add('slow');setX(DOOR)},2000);
+    later(()=>{$('cimg').src='img/ui/claw_open.webp';t.classList.add('drop');tone(660,.12)},2900);
+    later(()=>{t.remove();const d=$('cdoor');d.innerHTML=`<img src="${t.src}" alt="">`;d.classList.add('got');tone(880,.15,'triangle');
+      const it=next(),type=t.dataset.t;
+      judge(it,()=>{d.innerHTML='';d.classList.remove('got');$('cshelf').insertAdjacentHTML('beforeend',`<span class="cs new"><img src="img/ui/toy_${type}.webp" alt=""><i>${pic(it)}</i></span>`);refill(tx);reset()},
+               ()=>{d.innerHTML='';d.classList.remove('got');cg.insertAdjacentHTML('beforeend',toyEl(type,tx));cg.lastElementChild.classList.add('pop');reset()})},3500);
+    const reset=()=>{claw.classList.remove('slow');setX(50);busy=false;$('cGo').disabled=false};
+  };
+}
 /* ---------- 새 놀이: 그림 퍼즐 ---------- */
 function puzzle(sc){
   const all=[];GR.forEach(G=>G.t.forEach(s=>{if(IMG[s.id])all.push(s.id)}));
@@ -1411,7 +1479,7 @@ function puzzle(sc){
   sc.onclick=e=>{const b=e.target.closest('.pc:not(.gone)');if(!b||pend)return;tone(600,.08);judge(next(),()=>{b.classList.add('gone');
     const left=shuffle([...sc.querySelectorAll('.pc:not(.gone)')]),rem=Math.max(0,GOAL()-g.got.length);left.slice(0,Math.max(0,left.length-rem)).forEach((x,k)=>later(()=>x.classList.add('gone'),200+k*150))})};
 }
-const WGAMES=['board','gacha','fish','tower','shop','wtrain','treasure','mole','balloon','puzzle'];
+const WGAMES=['board','gacha','claw','fish','tower','shop','wtrain','treasure','mole','balloon','puzzle'];
 Object.assign(GM,{
  gacha:{...GM.gacha,pic:'뽑기',art:'🎰'},fish:{...GM.fish,pic:'낚시'},tower:{...GM.tower,pic:'쌓기'},shop:{...GM.shop,pic:'슈퍼마켓'},
  book:{...GM.book,pic:'동화책'},train:{...GM.train,pic:'기차'},
@@ -1421,6 +1489,7 @@ Object.assign(GM,{
  treasure:{name:'보물 찾기',desc:'상자를 열어 보물을 모아요',art:'💎',pic:'상자',c:'#ffe3c9',bag:'찾은 보물',hint:'상자를 열어 봐요!',start:treasure,isNew:1},
  mole:{name:'두더지 잡기',desc:'나온 두더지를 톡 잡아요',art:'🐹',pic:'두더지',c:'#e9dcc7',bag:'잡은 두더지',hint:'두더지를 톡 눌러요!',start:mole,isNew:1},
  balloon:{name:'풍선 터뜨리기',desc:'떠오르는 풍선을 터뜨려요',art:'🎈',pic:'풍선',c:'#fbe0ee',bag:'터뜨린 풍선',hint:'풍선을 눌러 터뜨려요!',start:balloon,isNew:1},
+ claw:{name:'인형 뽑기',desc:'집게로 인형을 뽑아요',art:'🧸',ui:'claw_machine',c:'#fde2ec',bag:'뽑은 인형',hint:'집게를 움직이고 잡기를 눌러요!',start:claw,isNew:1},
  puzzle:{name:'그림 퍼즐',desc:'조각을 열면 그림이 보여요',art:'🧩',pic:'퍼즐',c:'#efe3fb',bag:'연 조각',hint:'조각을 눌러요!',start:puzzle,isNew:1}});
 
 const LVS=[{lv:'낱말',k:'w',c:'#fde2df',d:'#d9695e',img:'r029',desc:'1~3음절 낱말을 말해요.'},
@@ -1490,7 +1559,7 @@ function renderMenu(){
   tabs('lvTabs',renderMenu);const L=LVS[curLv];$('lvDesc').textContent=L.desc;
   const n=L.k==='s'?grp(R.g).t.length:items(L.k).length;
   $('menuTgt').textContent=`목표 · ${L.k==='s'?grp(R.g).name+' 이야기':tLab(R)} · ${L.lv} ${n}${L.k==='s'?'편':'개'}`;
-  $('menuGrid').innerHTML=n?lvGames(L).map(id=>{const x=GM[id];return `<button class="gcard" data-g="${id}">${x.isNew?'<span class="gnew">새 놀이</span>':''}<div class="gart" style="--c:${x.c}">${imgT(x.pic,x.art)}</div><div class="gname">${x.name}</div><div class="gdesc">${x.desc}</div></button>`}).join('')
+  $('menuGrid').innerHTML=n?lvGames(L).map(id=>{const x=GM[id];return `<button class="gcard" data-g="${id}">${x.isNew?'<span class="gnew">새 놀이</span>':''}<div class="gart" style="--c:${x.c}">${x.ui?`<img src="img/ui/${x.ui}.webp" alt="">`:imgT(x.pic,x.art)}</div><div class="gname">${x.name}</div><div class="gdesc">${x.desc}</div></button>`}).join('')
     :`<p class="empty">이 소리·위치로는 ${L.lv} 자료가 없어요. '소리 바꾸기'로 다시 골라 주세요.</p>`}
 $('menuGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const L=LVS[curLv];start({...GM[b.dataset.g],k:L.k,lv:L.lv})};
 function openMenu(){stop();g=null;$('res').classList.remove('on');kidBtn();renderMenu();view('menu')}
