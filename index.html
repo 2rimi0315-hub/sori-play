@@ -99,6 +99,10 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .cell{aspect-ratio:1;border:4px solid var(--line);border-radius:18px;background:var(--c);display:grid;place-items:center;font:24px Jua,sans-serif;color:#3b2f1e;box-shadow:0 4px 0 var(--line);opacity:.9}
 .cell.bst{background:#fffdf4;font-size:20px}.cell.bgoal{background:#fffdf4;font-size:34px}
 .tok{position:absolute;z-index:2;display:grid;place-items:center;left:0;top:0;width:60px;height:60px;transition:all .5s cubic-bezier(.3,1.5,.5,1);font-size:44px;pointer-events:none}
+.bmap{position:relative;width:min(100%,calc((100vh - 330px)*1.5));aspect-ratio:3/2;background:url(img/ui/board.webp) center/cover;border-radius:22px;box-shadow:0 6px 0 rgba(59,47,30,.12);overflow:hidden}
+.bspot{position:absolute;width:4.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;transition:.4s}
+.bspot.on{background:radial-gradient(circle,#7ccf8f 0 55%,transparent 58%)}
+.bmap .tok{width:9%;height:auto;aspect-ratio:1;transform:translate(-50%,-78%);transition:left .6s cubic-bezier(.3,1.4,.5,1),top .6s cubic-bezier(.3,1.4,.5,1)}
 .tok img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 0 rgba(59,47,30,.25))}
 .lightbtn{display:flex;align-items:center;gap:10px;background:#4a3b2d;border:4px solid var(--line);border-radius:99px;padding:8px 22px 8px 14px;box-shadow:0 5px 0 #2a2017}
 .lightbtn .l{width:34px;height:34px;border-radius:50%;background:#6b5a48}
@@ -1292,13 +1296,15 @@ function dino(sc){
       later(()=>{F[i]=next();draw()},900)},()=>{F[i]=next();draw()})};
 }
 /* ---------- 새 놀이: 신호등 소리 여행 ---------- */
+const BSPOT=[[18.45,90.14],[25.71,89.2],[33.14,88.88],[40.51,88.9],[47.94,88.85],[55.11,86.44],[60.76,80.21],[63.19,71.67],[60.7,63.59],[54.98,58.76],[48.61,57.18],[42.26,55.9],[36.39,52.28],[33.14,44.79],[35.61,36.76],[40.54,31.58],[46.26,29.37],[52.4,28.72],[58.46,28.7],[64.51,28.72],[70.51,27.86],[76.38,26.07],[82.05,23.78],[87.5,21.97]],BSTART=[9.5,88],BEND=[90.5,13];
 function board(sc){
-  const N=S.goal,C=Math.min(6,N+1),rows=Math.ceil((N+1)/C),cols=['#ff8f85','#ffd166','#7ccf8f'];
-  let cells='';for(let i=0;i<=N;i++){const r=Math.floor(i/C),c=r%2?C-1-i%C:i%C;cells+=`<div class="cell${i===N?' bgoal':i===0?' bst':''}" style="grid-row:${r+1};grid-column:${c+1};--c:${cols[i%3]}">${i===0?'출발':i===N?'🏁':i}</div>`}
-  sc.innerHTML=`<div class="board"><div class="bgrid" id="bgrid" style="grid-template-columns:repeat(${C},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}<div class="tok" id="tok">${imgT('신호등','🚦')}</div></div><button class="lightbtn" id="lb"><span class="l r"></span><span class="l y"></span><span class="l g"></span><b>신호 켜기</b></button></div>`;
-  let at=0;const place=()=>{const el=$('bgrid').children[at],t=$('tok');if(!el||!t)return;const w=el.offsetWidth;t.style.width=w*.8+'px';t.style.height=w*.8+'px';t.style.left=el.offsetLeft+w*.1+'px';t.style.top=el.offsetTop-w*.25+'px'};later(place,30);window.addEventListener('resize',place);
+  const sp=BSPOT.map((p,i)=>`<i class="bspot" data-i="${i}" style="left:${p[0]}%;top:${p[1]}%"></i>`).join('');
+  sc.innerHTML=`<div class="board"><div class="bmap" id="bmap">${sp}<div class="tok" id="tok">${imgT('신호등','🚦')}</div></div><button class="lightbtn" id="lb"><span class="l r"></span><span class="l y"></span><span class="l g"></span><b>신호 켜기</b></button></div>`;
+  const pos=()=>{const N=GOAL(),k=Math.min(N,g.got.length);if(k<=0)return{p:BSTART,n:0};if(k>=N)return{p:BEND,n:BSPOT.length};const n=Math.max(1,Math.round(k/N*BSPOT.length));return{p:BSPOT[n-1],n}};
+  const place=()=>{const t=$('tok');if(!t)return;const{p,n}=pos();t.style.left=p[0]+'%';t.style.top=p[1]+'%';sc.querySelectorAll('.bspot').forEach((e,i)=>e.classList.toggle('on',i<n))};
+  place();
   $('lb').onclick=()=>{if(pend||$('lb').dataset.busy)return;const b=$('lb');b.dataset.busy=1;['r','y','g'].forEach((c,k)=>later(()=>{b.className='lightbtn on-'+c;tone(400+k*120,.12,'triangle')},k*380));
-    later(()=>{delete b.dataset.busy;judge(next(),()=>{at=Math.min(N,at+1);place();if(at>=N)hint('도착했어요!')},()=>{b.className='lightbtn'})},1250)};
+    later(()=>{delete b.dataset.busy;judge(next(),()=>{place();if(g.got.length>=GOAL())hint('성에 도착했어요!')},()=>{b.className='lightbtn'})},1250)};
 }
 /* ---------- 새 놀이: 소리 기차 (낱말·구·문장) ---------- */
 function wtrain(sc){
