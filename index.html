@@ -119,17 +119,19 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .chest.open .in{opacity:1;top:-30px}.chest.done{opacity:.55}.chest.empty .in{color:#8a7a5c}
 /* 두더지 */
 .moles{width:min(720px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:22px;background:#bfe8a8;border:4px solid var(--line);border-radius:30px}
-.hole{position:relative;height:150px;overflow:hidden}
+.hole{position:relative;height:215px;overflow:hidden}
+.hole:not(.up) .ml .sign{opacity:0}.ml .sign{transition:opacity .2s}
+.moles{row-gap:0!important}
 .hole::after{content:"";position:absolute;left:6%;right:6%;bottom:0;height:46px;background:#6b4f33;border:4px solid var(--line);border-radius:50%}
 .ml{position:absolute;z-index:1;left:22%;right:22%;bottom:-120px;height:120px;background:#a8805a;border:4px solid var(--line);border-radius:50% 50% 20px 20px;transition:bottom .3s cubic-bezier(.3,1.5,.5,1);padding:0}
 .hole.up .ml{bottom:12px}.hole.hit .ml{bottom:-40px;transition-duration:.25s}
 .ml .face{position:absolute;left:0;right:0;top:34px;display:flex;justify-content:center;gap:16px}
 .ml .face i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .ml .face b{position:absolute;top:12px;width:18px;height:12px;border-radius:50%;background:#ff8fa3;border:2px solid var(--line)}
-.ml .sign{position:absolute;left:50%;top:-50px;transform:translateX(-50%);width:62px;height:56px;border:3px solid var(--line);border-radius:12px;background:#fffdf4;display:grid;place-items:center;font-size:32px}
-.ml .sign .wimg{width:44px;height:44px}
-.hole.up .ml .sign{top:-46px}
-.hole{padding-top:50px}
+.ml .sign{position:absolute;left:50%;top:-50px;transform:translateX(-50%);width:84px;height:76px;border:3px solid var(--line);border-radius:12px;background:#fffdf4;display:grid;place-items:center;font-size:32px}
+.ml .sign .wimg{width:62px;height:62px}
+.hole.up .ml .sign{top:-82px}
+
 /* 풍선 */
 .sky2{position:relative;width:min(900px,100%);height:min(62vh,560px);border:4px solid var(--line);border-radius:28px;overflow:hidden;background:linear-gradient(#cfe9fb,#fff6d1)}
 .bl{position:absolute;bottom:-160px;width:104px;height:124px;border:4px solid var(--line);border-radius:50% 50% 48% 48%/56% 56% 44% 44%;background:var(--c);padding:0;animation:rise linear forwards}
