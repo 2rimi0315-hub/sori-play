@@ -1323,7 +1323,7 @@ function puzzle(sc){
   sc.innerHTML=`<div class="pz" style="${src?`background-image:url(${src})`:''};grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr)">${Array.from({length:c*r},(_,i)=>`<button class="pc${i>=n?' gone':''}" style="--c:${COLORS[i%COLORS.length]}" aria-label="퍼즐 조각">${i<n?'?':''}</button>`).join('')}</div>`;
   sc.onclick=e=>{const b=e.target.closest('.pc:not(.gone)');if(!b||pend)return;tone(600,.08);judge(next(),()=>{b.classList.add('gone')})};
 }
-const WGAMES=['dino','board','gacha','fish','tower','shop','wtrain','treasure','mole','balloon','puzzle'];
+const WGAMES=['board','gacha','fish','tower','shop','wtrain','treasure','mole','balloon','puzzle'];
 Object.assign(GM,{
  gacha:{...GM.gacha,pic:'뽑기',art:'🎰'},fish:{...GM.fish,pic:'낚시'},tower:{...GM.tower,pic:'쌓기'},shop:{...GM.shop,pic:'슈퍼마켓'},
  book:{...GM.book,pic:'동화책'},train:{...GM.train,pic:'기차'},
