@@ -116,6 +116,8 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .trk{position:absolute;left:0;right:0;bottom:46px;display:flex;align-items:flex-end;gap:6px;padding:0 16px;overflow-x:auto;scrollbar-width:none;flex-direction:row-reverse;justify-content:flex-end}
 .trk.go{animation:leave 2.4s ease-in forwards .4s}
 @keyframes leave{to{transform:translateX(-120%)}}
+@keyframes leaveR{to{transform:translateX(130%)}}
+.wtr2 .trk.go{animation:leaveR 2.4s ease-in forwards .4s}
 .eng{flex:none;width:150px;height:130px;display:grid;place-items:end center;font-size:100px}
 .eng img{width:150px;height:130px;object-fit:contain}
 .car{flex:none;position:relative;width:96px;height:84px;background:var(--c);border:4px solid var(--line);border-radius:14px;display:grid;place-items:center;font-size:44px;animation:pop .4s}
