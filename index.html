@@ -782,6 +782,34 @@ footer::before{display:none}
 .pkb.on{background:#c9f2d6;color:#3b2f1e}
 #suG button,#kG button{min-width:64px}
 #suPrev .chip b{font-weight:400;color:var(--hit)}
+
+/* ---- 제목 줄 정리 ---- */
+.gbar h2 small{display:block;font:15px "Gowun Dodum",sans-serif;opacity:.72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar h2{min-width:0}
+/* ---- 휴대폰 ---- */
+@media (max-width:600px){
+  .gbar{display:grid!important;grid-template-columns:auto 1fr auto;gap:8px 10px;padding:10px 12px 2px}
+  .gbar>.btn{font-size:15px;padding:6px 12px;min-height:40px}
+  .gbar>.btn:last-child,.gbar>.kchip{grid-column:3;grid-row:1;justify-self:end}
+  .gbar>.btn:first-child{grid-column:1;grid-row:1}
+  .gbar h2{grid-column:1/-1;grid-row:2;font-size:24px;line-height:1.2}
+  .gbar h2 small{font-size:13px;white-space:normal}
+  .gbar .kchip{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+  #scene{padding:6px 10px;min-height:0;place-items:start center}
+  .wtr2 .ticket{position:absolute;top:calc(100% + 12px);left:50%;right:auto;transform:translateX(-50%);font-size:19px;white-space:nowrap}
+  .wtr2{overflow:visible;margin-bottom:70px}
+  .wtr2 .trk{overflow:hidden}
+  .island{gap:10px;padding:22px 18px;box-shadow:0 0 0 10px #9fd8f5;width:calc(100% - 24px);margin:12px}
+  .moles{gap:8px;padding:12px}
+  .hole{height:150px}
+  .hole::after{height:34px}
+  .ml{left:16%;right:16%;height:92px;bottom:-96px}
+  .hole.up .ml{bottom:8px}
+  .ml .face{top:24px;gap:12px}
+  .ml .sign{width:62px;height:56px;top:-40px}.ml .sign .wimg{width:46px;height:46px}
+  .hole.up .ml .sign{top:-60px}
+  .pz{width:calc(100vw - 28px)}
+}
 </style>
 <div class="modal" id="res" role="dialog" aria-label="결과">
   <div class="sheet">
@@ -1169,7 +1197,7 @@ function tgtChips(T,ids,cb,story){
 function stop(){timers.forEach(clearTimeout);timers=[];pend=null;$('pop').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
 function start(def){
   if(g)logSession();stop();g={def,got:[],stats:{},deck:[],last:null,story:null,retell:null,goal:S.goal};
-  view('game');$('gtitle').textContent=`${def.name} · ${def.k==='s'?grp(R.g).name:tLab(R)}`;
+  view('game');$('gtitle').innerHTML=`${esc(def.name)}<small>${esc(def.k==='s'?grp(R.g).name:tLab(R))}</small>`;
   const sc=$('scene');sc.onclick=null;slots();hint(def.hint);
   if(def.k!=='s'&&!items(def.k).length){sc.innerHTML='<p class="empty">고른 조건에 맞는 자료가 없어요. 다른 놀이에서 음소와 위치를 다시 골라 주세요.</p>';hint('');return}
   def.start(sc);
