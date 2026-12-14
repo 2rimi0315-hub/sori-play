@@ -355,6 +355,7 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-26px;height:18px
 .comic.c4{grid-template-columns:repeat(2,minmax(0,1fr));width:min(620px,100%)}.comic.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .comic .cut .m{font-size:clamp(38px,8vw,70px)}
 .cutseg{justify-content:center;margin-bottom:14px}
+.wimg{width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle;display:inline-block}
 .cut.pic{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}.cut.pic{aspect-ratio:1/1}.cut.big.pic{width:min(360px,100%,44vh)}.cut.pic .m{visibility:hidden}
 .cutseg button{font-size:21px;padding:6px 20px}
 
@@ -661,6 +662,10 @@ function hitIdx(t,R){
     i=j}
   return out;
 }
+const WIMG={"집": "j01", "줄": "j02", "종": "j03", "잼": "j04", "죽": "j05", "주스": "j06", "지도": "j07", "장갑": "j08", "조개": "j09", "장미": "j10", "지갑": "j11", "자동차": "j12", "자전거": "j13", "주사위": "j14", "젓가락": "j15", "지렁이": "j16", "주전자": "j17", "가지": "j18", "바지": "j19", "모자": "j20", "피자": "j21", "의자": "j22", "사자": "j23", "과자": "j24", "돼지": "j25", "감자": "j26", "반지": "j27", "강아지": "j28", "송아지": "j29", "무지개": "j30", "오징어": "j31", "아저씨": "j32", "짝": "j33", "쪽": "j34", "찌개": "j35", "쪽지": "j36", "짝꿍": "j37", "짹짹": "j38", "짜장면": "j39", "찐만두": "j40", "짝짜꿍": "j41", "버찌": "j42", "팔찌": "j43", "날짜": "j44", "왼쪽": "j45", "깜짝": "j46", "오른쪽": "j47", "반짝이": "j48", "책": "j49", "춤": "j50", "초": "j51", "차": "j52", "칠": "j53", "치즈": "j54", "칫솔": "j55", "침대": "j56", "치킨": "j57", "창문": "j58", "축구": "j59", "초콜릿": "j60", "칠면조": "j61", "청바지": "j62", "초록색": "j63", "기차": "j64", "고추": "j65", "배추": "j66", "망치": "j67", "경찰": "j68", "기침": "j69", "소방차": "j70", "우체통": "j71", "구급차": "j72", "경찰차": "j73", "꽃": "j74", "낮": "j75", "빛": "j76", "낮잠": "j77", "젖병": "j78", "돛단배": "j79", "숯불": "j80", "쫄면": "j81", "깜짝상자": "j82", "꽃밭": "j83", "꽃잎": "j84", "젖소": "j85", "윷놀이": "j86"};
+const PART=/(이랑|에서|으로|처럼|이|가|을|를|은|는|에|로|랑|도|와|과|의)$/;
+const picId=t=>{if(WIMG[t])return WIMG[t];for(const w0 of t.replace(/[.!?,]/g,'').split(' ')){if(WIMG[w0])return WIMG[w0];const w=w0.replace(PART,'');if(w!==w0&&WIMG[w])return WIMG[w]}return null};
+const pic=x=>{const id=picId(x.t);return id?`<img class="wimg" src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${''}'+this.dataset.e))" data-e="${esc(x.e)}">`:esc(x.e)};
 const COLORS=['#ff8fa3','#7cc6fe','#8fd694','#ffd166','#c3a6ff','#ffa96b','#6ee0d0'];
 const ALL={w:[],p:[],n:[]};
 GR.forEach(G=>['w','p','n'].forEach(k=>ALL[k].push(...D(G[k]))));
@@ -702,12 +707,12 @@ function hint(t){$('hint').textContent=t}
 function slots(){
   const st=g.def.k==='s';$('slotbar').style.display=st?'none':'flex';if(st)return;
   $('count').textContent=`${g.def.bag} ${g.got.length} / ${S.goal}`;
-  let h='';for(let i=0;i<Math.max(S.goal,g.got.length);i++){const x=g.got[i];h+=x?`<div class="slot full">${esc(x.e)}</div>`:'<div class="slot"></div>'}
+  let h='';for(let i=0;i<Math.max(S.goal,g.got.length);i++){const x=g.got[i];h+=x?`<div class="slot full">${pic(x)}</div>`:'<div class="slot"></div>'}
   $('slots').innerHTML=h;
 }
 function judge(item,onOk,onSkip){
   pend={item,onOk,onSkip};
-  $('emo').textContent=item.e;$('word').innerHTML=hl(item.t);
+  $('emo').innerHTML=pic(item);$('word').innerHTML=hl(item.t);
   $('pop').classList.add('on');const c=$('card');c.classList.remove('in','wig');void c.offsetWidth;c.classList.add('in');tone(780,.2,'triangle');
 }
 $('okBtn').onclick=()=>{if(!pend)return;const p=pend;pend=null;rec(p.item,true);$('pop').classList.remove('on');g.got.push(p.item);slots();cheer();
@@ -748,7 +753,7 @@ function tower(sc){
   $('bbox').onclick=()=>{if(pend)return;const b=$('bbox');b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');tone(440,.1,'square');
     const it=next();later(()=>judge(it,x=>{
       const h=Math.max(30,Math.min(70,440/S.goal));
-      $('tower').insertAdjacentHTML('beforeend',`<div class="blk" style="--c:${pick(COLORS)};height:${h}px;width:${60+Math.random()*30}%;font-size:${h*.6}px">${esc(x.e)}</div>`);
+      $('tower').insertAdjacentHTML('beforeend',`<div class="blk" style="--c:${pick(COLORS)};height:${h}px;width:${60+Math.random()*30}%;font-size:${h*.6}px">${pic(x)}</div>`);
       if(g.got.length>=S.goal)$('tower').insertAdjacentHTML('beforeend','<div class="flag">🚩</div>');
     }),300)};
 }
@@ -756,7 +761,7 @@ function tower(sc){
 function shop(sc){
   sc.innerHTML=`<div class="shop"><div class="awning"></div><div class="shelf" id="shelf"></div><p class="talk">무엇을 살까요? 골라서 말해 봐요!</p></div>`;
   let stock=[];
-  const fill=()=>{stock=shuffle(items(g.def.k)).slice(0,8);$('shelf').innerHTML=stock.map((x,i)=>`<button class="good" data-i="${i}" aria-label="${esc(x.t)}">${esc(x.e)}<span class="pr">${(i%5+1)*500}원</span></button>`).join('')};
+  const fill=()=>{stock=shuffle(items(g.def.k)).slice(0,8);$('shelf').innerHTML=stock.map((x,i)=>`<button class="good" data-i="${i}" aria-label="${esc(x.t)}">${pic(x)}<span class="pr">${(i%5+1)*500}원</span></button>`).join('')};
   fill();
   sc.onclick=e=>{const b=e.target.closest('.good');if(!b||pend)return;
     judge(stock[+b.dataset.i],()=>{b.classList.add('sold');if(!sc.querySelector('.good:not(.sold)'))later(()=>{if(g&&g.got.length<S.goal){fill();hint('새 물건이 들어왔어요!')}},700)})};
@@ -776,7 +781,7 @@ function hide(sc){
   const check=()=>{if(!sc.querySelector('.bush[data-h="1"]:not(.done)')&&g.got.length<S.goal){hint('새 숲으로 가요!');later(()=>{field();hint(g.def.hint)},800)}};
   field();
   sc.onclick=e=>{const b=e.target.closest('.bush');if(!b||pend||b.classList.contains('done')||b.classList.contains('found'))return;
-    if(b.dataset.h==='1'){const it=next();b.classList.add('found');b.innerHTML=`<span>${esc(it.e)}</span>`;tone(880,.2,'triangle');
+    if(b.dataset.h==='1'){const it=next();b.classList.add('found');b.innerHTML=`<span>${pic(it)}</span>`;tone(880,.2,'triangle');
       later(()=>judge(it,()=>{b.classList.add('done');check()},()=>{b.classList.add('done');check()}),450)}
     else{b.classList.add('no','done');tone(220,.15,'triangle');later(()=>b.classList.remove('no'),900);check()}};
 }
@@ -878,7 +883,7 @@ function renderSetup(){
   if(story){$('suN').textContent=`${grp(SR.g).name} 이야기 ${list.length}편 (4컷·6컷)`;$('suPrev').innerHTML=list.map(t=>`<span class="chip">${esc(t.title)}</span>`).join('');return}
   const unit={w:'낱말',p:'구',n:'문장'}[L.k];
   $('suN').textContent=list.length?`${tLab(SR)} · ${unit} ${list.length}개`:`조건에 맞는 ${unit}이 없어요. 위치나 음절 수를 바꿔 주세요.`;
-  $('suPrev').innerHTML=list.slice(0,40).map(x=>`<span class="chip">${esc(x.e)} <span>${hl(x.t,SR)}</span></span>`).join('')+(list.length>40?`<span class="chip">외 ${list.length-40}개</span>`:'');
+  $('suPrev').innerHTML=list.slice(0,40).map(x=>`<span class="chip">${pic(x)} <span>${hl(x.t,SR)}</span></span>`).join('')+(list.length>40?`<span class="chip">외 ${list.length-40}개</span>`:'');
 }
 $('suGo').onclick=()=>{const L=LVS[su.li];if(!items(L.k,SR).length)return;
   R=JSON.parse(JSON.stringify(SR));S.syl=SR.syl;save();const k=kidObj();if(k){k.t=JSON.parse(JSON.stringify(R));saveKids()}
@@ -906,7 +911,7 @@ function finish(){
   if(!g)return;stop();logSession();const m=summary(),full=g.def.k!=='s'&&g.got.length>=S.goal;
   $('resTitle').textContent=g.def.k==='s'?(g.story?`「${g.story.title}」 끝!`:'이야기 끝!'):full?'다 모았어요!':`${g.got.length}개 모았어요!`;
   $('stats').innerHTML=`<div class="stat">첫 시도 정확<b>${m.F} / ${m.tried.length}</b></div><div class="stat">전체 정반응<b>${m.pct}%</b>${m.O}/${m.N}회</div>`+(g.retell?`<div class="stat">다시 말하기<b style="font-size:22px">${esc(g.retell)}</b></div>`:'');
-  $('rlist').innerHTML=m.L.map(s=>`<div class="rl"><span class="e">${esc(s.e)}</span><span class="w">${esc(s.t)}</span><span class="r">${rtext(s)}</span></div>`).join('')||'<p class="note">아직 기록이 없어요.</p>';
+  $('rlist').innerHTML=m.L.map(s=>`<div class="rl"><span class="e">${pic(s)}</span><span class="w">${esc(s.t)}</span><span class="r">${rtext(s)}</span></div>`).join('')||'<p class="note">아직 기록이 없어요.</p>';
   $('copyMsg').textContent='';$('res').classList.add('on');
   if(full||g.retell==='혼자 다시 말함'){const c=$('conf');c.innerHTML=Array.from({length:46},()=>`<i style="left:${Math.random()*100}%;background:${pick(COLORS)};animation-duration:${(1.6+Math.random()*1.6).toFixed(2)}s;animation-delay:${(Math.random()*.6).toFixed(2)}s"></i>`).join('');setTimeout(()=>c.innerHTML='',3800)}
 }
