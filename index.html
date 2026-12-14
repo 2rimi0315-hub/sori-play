@@ -355,7 +355,7 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-26px;height:18px
 .comic.c4{grid-template-columns:repeat(2,minmax(0,1fr));width:min(620px,100%)}.comic.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .comic .cut .m{font-size:clamp(38px,8vw,70px)}
 .cutseg{justify-content:center;margin-bottom:14px}
-.cut.pic{background-size:300% 200%!important;background-repeat:no-repeat!important}.cut.pic{aspect-ratio:1/1}.cut.big.pic{width:min(380px,100%)}.cut.pic .m{visibility:hidden}
+.cut.pic{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}.cut.pic{aspect-ratio:1/1}.cut.big.pic{width:min(360px,100%,44vh)}.cut.pic .m{visibility:hidden}
 .cutseg button{font-size:21px;padding:6px 20px}
 
 </style>
@@ -645,7 +645,7 @@ const ST2={
 };
 GR.forEach(G=>{if(ST2[G.id])G.t.push(...ST2[G.id])});
 GR.forEach(G=>G.t.forEach((s,i)=>{s.id=G.id+(i+1);s.c6.forEach((c,k)=>{c.pi=k;c.sid=s.id});s.c4.forEach((c,k)=>{if(c.pi===undefined)c.pi=[0,2,4,5][k];c.sid=s.id})}));
-const IMG={};GR.forEach(G=>G.t.forEach(s=>{const im=new Image();im.onload=()=>{IMG[s.id]=1};im.src=`img/stories/${s.id}.png`}));
+const IMG={};GR.forEach(G=>G.t.forEach(s=>{const im=new Image();im.onload=()=>{IMG[s.id]=1};im.src=`img/stories/${s.id}_1.jpg`}));
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const dec=ch=>{const c=(ch||'').charCodeAt(0)-0xAC00;return c>=0&&c<11172?{c:CHO[Math.floor(c/588)],j:JONG[c%28]}:null};
@@ -790,7 +790,7 @@ function pickStory(sc,go){
   sc.onclick=e=>{const c=e.target.closest('[data-c]');if(c){S.cuts=+c.dataset.c;save();draw();return}
     const b=e.target.closest('.scard');if(!b)return;sc.onclick=null;const s=L[+b.dataset.i];g.story={title:`${s.title} (${S.cuts}컷)`,l:s['c'+S.cuts]};go(g.story)};
 }
-const cutH=(x,cls,n)=>{const pic=IMG[x.sid];return `<div class="cut ${cls||''}${pic?' pic':''}" data-bg="${x.bg}"${pic?` style="background-image:url(img/stories/${x.sid}.png);background-position:${(x.pi%3)*50}% ${Math.floor(x.pi/3)*100}%"`:''}>${n?`<i>${n}</i>`:''}<span class="m">${esc(x.e)}</span></div>`};
+const cutH=(x,cls,n)=>{const pic=IMG[x.sid];return `<div class="cut ${cls||''}${pic?' pic':''}" data-bg="${x.bg}"${pic?` style="background-image:url(img/stories/${x.sid}_${x.pi+1}.jpg)"`:''}>${n?`<i>${n}</i>`:''}<span class="m">${esc(x.e)}</span></div>`};
 const sbtns=label=>`<div class="acts"><button data-a="say">🔊 들어 보기</button><button data-a="again">한 번 더</button><button class="yes" data-a="ok">${label}</button></div><button class="skip" data-a="skip">넘어가기</button>`;
 function retell(sc,s){
   hint('');
