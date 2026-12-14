@@ -125,7 +125,7 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .car i{position:absolute;bottom:-14px;width:24px;height:24px;border-radius:50%;background:#4a3b2d;border:3px solid #fffdf4}.car i:first-of-type{left:12px}.car i:last-of-type{right:12px}
 .wtr2{height:auto;aspect-ratio:3/2;width:min(900px,100%,calc((100vh - 330px)*1.5));background:url(img/ui/trainbg.webp) center/cover}
 .wtr2 .trk{bottom:22.5%;gap:0;align-items:flex-end;justify-content:flex-start;overflow:hidden;padding:0 4% 0 0}
-.eng2{position:relative;flex:none;width:clamp(120px,20%,190px)}.eng2 img{width:100%;display:block;position:relative;z-index:1}
+.eng2{position:relative;flex:none;width:clamp(120px,20%,190px)}.eng2 img{width:100%;display:block;position:relative;z-index:1;transform:scaleX(-1)}
 .car2{flex:none;position:relative;width:clamp(104px,16%,156px);display:flex;flex-direction:column;align-items:center;margin-right:-3px}
 .car2>img{width:100%;display:block;position:relative;z-index:1}
 .car2 .cg{position:relative;z-index:0;margin-bottom:-17%;width:80%;aspect-ratio:1;display:grid;place-items:center;font-size:44px;background:#fffdf4;border:3px solid var(--line);border-radius:50%;box-shadow:0 3px 0 rgba(59,47,30,.25)}
@@ -136,8 +136,8 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 @keyframes paxIn{from{transform:translateY(-160%) scale(.6);opacity:0}to{transform:none;opacity:1}}
 .trk.chug .car2,.trk.chug .eng2{animation:chug .22s ease-in-out 4 alternate}
 @keyframes chug{to{transform:translateY(-3px)}}
-.puff{position:absolute;z-index:2;left:22%;top:-4%;width:28%;aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid rgba(59,47,30,.25);animation:puff 1.4s ease-out forwards;pointer-events:none}
-@keyframes puff{from{transform:translate(0,0) scale(.4);opacity:.95}to{transform:translate(-30%,-160%) scale(1.5);opacity:0}}
+.puff{position:absolute;z-index:2;left:58%;top:-4%;width:28%;aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid rgba(59,47,30,.25);animation:puff 1.4s ease-out forwards;pointer-events:none}
+@keyframes puff{from{transform:translate(0,0) scale(.4);opacity:.95}to{transform:translate(-60%,-160%) scale(1.5);opacity:0}}
 .rails{position:absolute;left:0;right:0;bottom:28px;height:8px;background:#8a7a5c;border-top:3px solid var(--line);border-bottom:3px solid var(--line)}
 .ticket{position:absolute;right:16px;top:16px;border:4px solid var(--line);border-radius:18px;background:#fffdf4;font-size:22px;padding:8px 16px;box-shadow:0 5px 0 var(--line)}
 /* 보물 */
