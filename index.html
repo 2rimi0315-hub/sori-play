@@ -1353,9 +1353,10 @@ function balloon(sc){
 function puzzle(sc){
   const all=[];GR.forEach(G=>G.t.forEach(s=>{if(IMG[s.id])all.push(s.id)}));
   const src=all.length?`img/stories/${pick(all)}_${1+Math.floor(Math.random()*6)}.jpg`:'';
-  const n=S.goal,c=Math.ceil(Math.sqrt(n)),r=Math.ceil(n/c);
-  sc.innerHTML=`<div class="pz" style="${src?`background-image:url(${src})`:''};grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr)">${Array.from({length:c*r},(_,i)=>`<button class="pc${i>=n?' gone':''}" style="--c:${COLORS[i%COLORS.length]}" aria-label="퍼즐 조각">${i<n?'?':''}</button>`).join('')}</div>`;
-  sc.onclick=e=>{const b=e.target.closest('.pc:not(.gone)');if(!b||pend)return;tone(600,.08);judge(next(),()=>{b.classList.add('gone')})};
+  const n=Math.max(1,GOAL()-g.got.length),c=Math.ceil(Math.sqrt(n)),r=Math.ceil(n/c);
+  sc.innerHTML=`<div class="pz" style="${src?`background-image:url(${src})`:''};grid-template-columns:repeat(${c},1fr);grid-template-rows:repeat(${r},1fr)">${Array.from({length:c*r},(_,i)=>`<button class="pc" style="--c:${COLORS[i%COLORS.length]}" aria-label="퍼즐 조각">?</button>`).join('')}</div>`;
+  sc.onclick=e=>{const b=e.target.closest('.pc:not(.gone)');if(!b||pend)return;tone(600,.08);judge(next(),()=>{b.classList.add('gone');
+    const left=shuffle([...sc.querySelectorAll('.pc:not(.gone)')]),rem=Math.max(0,GOAL()-g.got.length);left.slice(0,Math.max(0,left.length-rem)).forEach((x,k)=>later(()=>x.classList.add('gone'),200+k*150))})};
 }
 const WGAMES=['board','gacha','fish','tower','shop','wtrain','treasure','mole','balloon','puzzle'];
 Object.assign(GM,{
