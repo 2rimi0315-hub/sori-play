@@ -99,6 +99,9 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .cell{aspect-ratio:1;border:4px solid var(--line);border-radius:18px;background:var(--c);display:grid;place-items:center;font:24px Jua,sans-serif;color:#3b2f1e;box-shadow:0 4px 0 var(--line);opacity:.9}
 .cell.bst{background:#fffdf4;font-size:20px}.cell.bgoal{background:#fffdf4;font-size:34px}
 .tok{position:absolute;z-index:2;display:grid;place-items:center;left:0;top:0;width:60px;height:60px;transition:all .5s cubic-bezier(.3,1.5,.5,1);font-size:44px;pointer-events:none}
+.spdbar{margin-top:10px;display:flex;gap:4px;background:rgba(255,253,244,.92);border:2px solid #3b2f1e;border-radius:999px;padding:4px}
+.spdbar button{font:inherit;font-family:Jua,sans-serif;font-size:15px;border:0;background:transparent;border-radius:999px;padding:6px 10px;cursor:pointer;color:#3b2f1e}
+.spdbar button.on{background:#ffd166}
 .bmap{position:relative;width:min(100%,calc((100vh - 330px)*1.5));aspect-ratio:3/2;background:url(img/ui/board.webp) center/cover;border-radius:22px;box-shadow:0 6px 0 rgba(59,47,30,.12);overflow:hidden}
 .bspot{position:absolute;width:4.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;transition:.4s}
 .bspot.on{background:radial-gradient(circle,#7ccf8f 0 55%,transparent 58%)}
@@ -412,7 +415,7 @@ footer::before{display:none}
 #game.on{display:block}
 .gbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1240px;margin:auto;padding:14px clamp(16px,3vw,32px) 4px}
 .gbar h2{margin:0;font-size:clamp(28px,4.5vw,38px);flex:1}
-#scene{max-width:1240px;margin:auto;padding:8px clamp(12px,3vw,32px);min-height:min(66vh,620px);display:grid;place-items:center}
+#scene{position:relative;max-width:1240px;margin:auto;padding:8px clamp(12px,3vw,32px);min-height:min(66vh,620px);display:grid;place-items:center}
 .slotbar{max-width:940px;margin:6px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;justify-content:center}
 .slotbar b{font-family:Jua,sans-serif;font-weight:400;font-size:22px}
 .slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -1322,18 +1325,22 @@ function treasure(sc){
     if(b.dataset.h==='1'){const it=next();b.querySelector('.in').innerHTML=pic(it);tone(880,.2,'triangle');later(()=>judge(it,()=>{b.classList.add('done');check()},()=>{b.classList.add('done');check()}),500)}
     else{b.classList.add('empty','done');b.querySelector('.in').textContent='텅!';tone(220,.15,'triangle');check()}};
 }
+/* ---------- 속도 조절 ---------- */
+const SPD={slow:[1.5,'🐢 느리게'],mid:[1,'🐇 보통'],fast:[.65,'🚀 빠르게']};
+const spdF=()=>(SPD[S.spd]||SPD.mid)[0];
+const spdBar=sc=>{const d=document.createElement('div');d.className='spdbar';d.innerHTML=Object.entries(SPD).map(([k,v])=>`<button data-s="${k}" class="${(S.spd||'mid')===k?'on':''}">${v[1]}</button>`).join('');d.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();S.spd=b.dataset.s;save();d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};d.onpointerdown=e=>e.stopPropagation();sc.appendChild(d)};
 /* ---------- 새 놀이: 두더지 잡기 ---------- */
 function mole(sc){
-  sc.innerHTML=`<div class="moles">${Array.from({length:9},(_,i)=>`<div class="hole" data-i="${i}"><button class="ml" aria-label="두더지"><span class="sign"></span><span class="face"><i></i><i></i><b></b></span></button></div>`).join('')}</div>`;
+  sc.innerHTML=`<div class="moles">${Array.from({length:9},(_,i)=>`<div class="hole" data-i="${i}"><button class="ml" aria-label="두더지"><span class="sign"></span><span class="face"><i></i><i></i><b></b></span></button></div>`).join('')}</div>`;spdBar(sc);
   const H=[...sc.querySelectorAll('.hole')];let cur=null,it=null;
-  const pop=()=>{if(!g||g.def.start!==mole)return;if(!pend){H.forEach(h=>h.classList.remove('up','hit'));const h=pick(H);it=next();cur=h;h.querySelector('.sign').innerHTML=pic(it);h.classList.add('up');tone(500,.06,'square')}later(pop,2600)};
+  const pop=()=>{if(!g||g.def.start!==mole)return;if(!pend){H.forEach(h=>h.classList.remove('up','hit'));const h=pick(H);it=next();cur=h;h.querySelector('.sign').innerHTML=pic(it);h.classList.add('up');tone(500,.06,'square')}later(pop,2600*spdF())};
   later(pop,500);
   sc.onclick=e=>{const b=e.target.closest('.hole.up .ml');if(!b||pend)return;const h=b.parentElement;h.classList.add('hit');tone(200,.1,'square');judge(it,()=>later(()=>h.classList.remove('up','hit'),400),()=>h.classList.remove('up','hit'))};
 }
 /* ---------- 새 놀이: 풍선 터뜨리기 ---------- */
 function balloon(sc){
-  sc.innerHTML=`<div class="sky2" id="sky2"></div>`;const sky=$('sky2');
-  const spawn=()=>{if(!g||g.def.start!==balloon)return;if(!pend&&sky.querySelectorAll('.bl:not(.boom)').length<5){const it=next(),b=document.createElement('button');b.className='bl';b.style.left=(5+Math.random()*78)+'%';b.style.setProperty('--c',pick(COLORS));b.style.animationDuration=(10+Math.random()*4)+'s';b.innerHTML=`<span>${pic(it)}</span>`;b._it=it;b.onanimationend=()=>b.remove();sky.appendChild(b)}later(spawn,1600)};
+  sc.innerHTML=`<div class="sky2" id="sky2"></div>`;const sky=$('sky2');spdBar(sc);
+  const spawn=()=>{if(!g||g.def.start!==balloon)return;if(!pend&&sky.querySelectorAll('.bl:not(.boom)').length<5){const it=next(),b=document.createElement('button');b.className='bl';b.style.left=(5+Math.random()*78)+'%';b.style.setProperty('--c',pick(COLORS));b.style.animationDuration=((10+Math.random()*4)*spdF())+'s';b.innerHTML=`<span>${pic(it)}</span>`;b._it=it;b.onanimationend=()=>b.remove();sky.appendChild(b)}later(spawn,1600*spdF())};
   spawn();
   sky.onpointerdown=e=>{if(pend)return;const r=sky.getBoundingClientRect(),d=document.createElement('i');d.className='dart';d.style.left=(r.width-40)+'px';d.style.top=(r.height-40)+'px';sky.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(e.clientX-r.left-3)+'px';d.style.top=(e.clientY-r.top-3)+'px'}));setTimeout(()=>d.remove(),600)};
   sky.onclick=e=>{const b=e.target.closest('.bl');if(!b||pend||b.classList.contains('boom'))return;b.classList.add('boom');tone(900,.08,'square');judge(b._it,()=>b.remove(),()=>b.remove())};
