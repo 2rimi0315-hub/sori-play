@@ -307,6 +307,28 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-26px;height:18px
 .rr i{position:absolute;left:-10px;top:-10px;width:32px;height:32px;border-radius:50%;background:#ffd166;color:#3b2f1e;border:3px solid var(--line);font:18px/26px Jua,sans-serif;text-align:center}
 .retell{text-align:center;width:min(900px,100%)}
 .retell h3{font-size:32px;margin:0}
+.cut{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#fdf0d5;color:#3b2f1e}
+.cut[data-bg=room]{background:linear-gradient(#fdf0d5 72%,#e8c99b 72%)}
+.cut[data-bg=out]{background:radial-gradient(circle at 86% 18%,#fff3b0 0 8%,transparent 9%),linear-gradient(#cdeefc 64%,#9fd88a 64%)}
+.cut[data-bg=tree]{background:linear-gradient(#dff5d0 64%,#8fcf74 64%)}
+.cut[data-bg=farm]{background:linear-gradient(#e0f4ff 60%,#c9a26b 60%)}
+.cut[data-bg=sea]{background:linear-gradient(#cdeefc 50%,#7cc6fe 50% 72%,#f6dfa0 72%)}
+.cut[data-bg=town]{background:linear-gradient(#ffe7c2 66%,#bdb5a6 66%)}
+.cut .m{font-size:clamp(20px,5vw,34px);line-height:1;letter-spacing:.04em;filter:drop-shadow(0 3px 0 rgba(59,47,30,.18));white-space:nowrap}
+.cut.big{width:min(440px,100%);margin:0 auto;border-width:5px;border-radius:22px}
+.cut.big .m{font-size:clamp(60px,11vw,104px)}
+.cut i{position:absolute;left:6px;top:6px;width:30px;height:30px;border-radius:50%;background:#ffd166;border:3px solid var(--line);font:17px/24px Jua,sans-serif;text-align:center;font-style:normal}
+.strip{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.strip .cut{width:clamp(56px,10vw,80px)}.strip .cut .m{font-size:clamp(14px,2.4vw,20px)}
+.strip .cut.now{outline:4px solid var(--ok);outline-offset:2px}.strip .cut.done{opacity:.5}
+.thumb{display:grid;gap:4px;margin-bottom:8px}.thumb.c4{grid-template-columns:repeat(2,minmax(0,1fr))}.thumb.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.thumb .cut{border-width:2px;border-radius:8px}.thumb .cut .m{font-size:17px}
+.comic{display:grid;gap:12px;margin:12px auto 18px;width:min(860px,100%)}
+.comic.c4{grid-template-columns:repeat(2,minmax(0,1fr));width:min(620px,100%)}.comic.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.comic .cut .m{font-size:clamp(38px,8vw,70px)}
+.cutseg{justify-content:center;margin-bottom:14px}
+.cutseg button{font-size:21px;padding:6px 20px}
+
 </style>
 
 <style>
@@ -433,7 +455,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-26px;height:18px
 <script>
 {
 const D=s=>s.split(',').map(x=>{const [t,e]=x.split('|');return {t:t.trim(),e:(e||'⭐').trim()}});
-const S_=(title,s)=>({title,l:D(s)});
 const W={
 'ㅈ':{'어두':D('집|🏠,줄|🪢,종|🔔,잼|🫙,죽|🥣,주스|🧃,지도|🗺️,장갑|🧤,조개|🐚,장미|🌹,지갑|👛,자동차|🚗,자전거|🚲,주사위|🎲,젓가락|🥢,지렁이|🪱,주전자|🫖'),
  '어중':D('가지|🍆,바지|👖,모자|🧢,피자|🍕,의자|🪑,사자|🦁,과자|🍪,돼지|🐷,감자|🥔,반지|💍,강아지|🐶,송아지|🐮,무지개|🌈,오징어|🦑,아저씨|👨')},
@@ -448,23 +469,37 @@ const P={
  '어중':D('예쁜 팔찌|📿,빨간 버찌|🍒,오늘 날짜|📅,왼쪽 문|🚪,반짝이는 별|✨,오른쪽 발|🦶')},
 'ㅊ':{'어두':D('새 책|📖,큰 침대|🛏️,노란 치즈|🧀,맛있는 치킨|🍗,파란 칫솔|🪥,동그란 창문|🪟'),
  '어중':D('빨간 기차|🚂,매운 고추|🌶️,큰 망치|🔨,빨간 우체통|📮,빨간 소방차|🚒,파란 경찰차|🚓')}};
+const C=s=>s.split('/').map(x=>{const [bg,e,t]=x.split('~');return {bg,e,t}});
+const S_=(title,a,b)=>({title,c4:C(a),c6:C(b)});
 const T={
-'ㅈ':{'어두':[S_('공원 가는 날','지우는 아침에 장갑을 꼈어요|🧤,자전거를 타고 공원에 갔어요|🚲,공원에서 주스를 마셨어요|🧃,지도를 보고 연못에 갔어요|🗺️,종소리가 땡땡 울렸어요|🔔,저녁이 되어 집으로 돌아왔어요|🏠,지우는 재미있는 하루를 보냈어요|😊'),
-  S_('바닷가 여행','주말에 자동차를 타고 바다에 갔어요|🚗,바닷가에서 조개를 주웠어요|🐚,조개 안에 작은 게가 숨어 있었어요|🦀,주스를 마시며 쉬었어요|🧃,저기 장미꽃이 피어 있어요|🌹,종이배를 만들어 바다에 띄웠어요|⛵,집에 와서 잠이 들었어요|😴')],
- '어중':[S_('강아지의 생일','오늘은 강아지의 생일이에요|🐶,강아지가 고깔모자를 썼어요|🥳,의자에 친구들이 앉았어요|🪑,사자도 오고 돼지도 왔어요|🦁,모두 피자를 나눠 먹었어요|🍕,과자랑 감자튀김도 먹었어요|🍟,선물은 예쁜 바지였어요|👖,강아지가 신나서 멍멍 짖었어요|🎉'),
-  S_('배고픈 사자','숲속에 사자가 살아요|🦁,사자가 배가 고파서 어슬렁거려요|😋,밭에서 감자를 캤어요|🥔,보라색 가지도 땄어요|🍆,아기 돼지가 과자를 나눠 줬어요|🐷,사자는 고맙다고 인사했어요|🙇,하늘에 무지개가 떴어요|🌈,사자와 돼지는 친구가 되었어요|🤝')]},
-'ㅉ':{'어두':[S_('짝꿍의 쪽지','짝꿍이 쪽지를 보냈어요|📝,쪽지에 그림이 그려져 있어요|🖍️,찐만두 먹으러 가자는 쪽지였어요|🥟,우리는 짝짝 박수를 쳤어요|👏,가게에서 찐만두를 샀어요|🏪,찐만두가 따끈따끈해요|♨️,짜장면도 한 그릇 먹었어요|🍜,짝꿍이랑 짱 맛있다고 웃었어요|😆'),
-  S_('아기 새','나무 위에 아기 새가 있어요|🐦,아기 새가 짹짹 울어요|🐤,엄마 새가 날아왔어요|🕊️,엄마 새가 쪽 뽀뽀해 줘요|😘,아기 새가 쪼르르 엄마한테 가요|🪺,엄마 새가 벌레를 쪼아 줘요|🐛,아기 새가 짹짹 노래해요|🎵,숲속 친구들이 짝짝 박수를 쳐요|👏')],
- '어중':[S_('반짝 팔찌','달력에서 오늘 날짜를 봐요|📅,오늘은 내 생일이에요|🎂,엄마가 선물을 줬어요|🎁,상자를 여니 팔찌가 있어요|📿,왼쪽 손목에 팔찌를 꼈어요|⬅️,팔찌가 반짝반짝 빛나요|✨,진짜 예쁘다고 말했어요|😍,깜짝 선물 고마워요|💝'),
-  S_('버찌 나무','마당에 버찌 나무가 있어요|🌳,나무에 버찌가 주렁주렁 열렸어요|🍒,왼쪽 가지에 버찌가 많아요|⬅️,오른쪽 가지에도 있어요|➡️,버찌를 따서 바구니에 담았어요|🧺,새가 날아와서 깜짝 놀랐어요|😲,새도 버찌가 먹고 싶었나 봐요|🐦,새에게 버찌를 조금 나눠 줬어요|🤲')]},
-'ㅊ':{'어두':[S_('신나는 하루','아침에 책을 읽었어요|📖,책 속 친구가 춤을 춰요|💃,나도 따라서 춤을 췄어요|🕺,배가 고파서 치킨을 먹었어요|🍗,치즈도 냠냠 먹었어요|🧀,친구랑 축구를 했어요|⚽,초록 잔디에서 신나게 뛰었어요|🟩,최고의 하루였어요|🏆'),
-  S_('아침 시간','침대에서 일어났어요|🛏️,창문을 활짝 열었어요|🪟,차가운 바람이 들어와요|🌬️,칫솔로 이를 닦아요|🪥,치약은 조금만 짜요|🧴,청바지를 입었어요|👖,책가방을 챙겼어요|🎒,초콜릿 우유를 마시고 출발해요|🍫')],
- '어중':[S_('할머니 댁','기차를 타고 할머니 댁에 가요|🚂,기차가 칙칙폭폭 달려요|🛤️,할머니가 반갑게 안아 줬어요|🤗,할머니 밭에는 고추가 있어요|🌶️,배추도 쑥쑥 자랐어요|🥬,고추랑 배추로 김치를 만들어요|🫙,할머니랑 같이 김치를 담갔어요|👵,김치가 정말 맛있어요|😋'),
-  S_('불이 났어요','멀리서 연기가 나요|💨,불이 났어요|🔥,삐뽀삐뽀 소방차가 왔어요|🚒,소방관이 물을 뿌려요|🚿,경찰차도 왔어요|🚓,구급차도 달려왔어요|🚑,경찰 아저씨가 사람들을 도와줘요|👮,모두 무사해서 다행이에요|🙌')]}};
+'ㅈ':{'어두':[S_('공원 가는 날','room~🧒🧤🚲~지우는 장갑을 끼고 자전거를 탔어요./out~🧒🧃~공원에서 주스를 마셨어요./out~🗺️🔔~지도를 보고 걷는데 종소리가 울렸어요./town~🧒🏠~저녁에 집으로 돌아왔어요.',
+   'room~🧒🧤~지우는 아침에 장갑을 꼈어요./out~🧒🚲~자전거를 타고 공원에 갔어요./out~🧒🧃~공원에서 주스를 마셨어요./out~🧒🗺️~지도를 보고 연못에 갔어요./out~🔔🧒~종소리가 땡땡 울렸어요./town~🧒🏠~저녁이 되어 집으로 돌아왔어요. 재미있는 하루였어요.'),
+  S_('바닷가 여행','town~🚗💨~자동차를 타고 바다에 갔어요./sea~🧒🐚🦀~조개를 주웠는데 작은 게가 있었어요./sea~🧃⛵~주스를 마시고 종이배를 띄웠어요./room~🛏️😴~집에 와서 잠이 들었어요.',
+   'town~👨‍👩‍👧🚗~주말에 자동차를 타고 바다에 갔어요./sea~🧒🐚~바닷가에서 조개를 주웠어요./sea~🐚🦀~조개 안에 작은 게가 숨어 있었어요./sea~🧒🧃~주스를 마시며 쉬었어요./sea~🧒⛵~종이배를 만들어 바다에 띄웠어요./room~🛏️😴~집에 와서 잠이 들었어요.')],
+ '어중':[S_('강아지의 생일','room~🐶🥳~강아지가 생일 모자를 썼어요./room~🦁🐷~사자와 돼지가 놀러 왔어요./room~🍕🍪~피자랑 과자를 먹었어요./room~🎁👖~선물로 바지를 받았어요.',
+   'room~🐶🎂~오늘은 강아지의 생일이에요./room~🐶🥳~강아지가 고깔모자를 썼어요./room~🦁🐷🪑~사자와 돼지가 와서 의자에 앉았어요./room~🍕🐶~모두 피자를 나눠 먹었어요./room~🍪🍟~과자랑 감자튀김도 먹었어요./room~🎁👖🐶~선물은 예쁜 바지였어요. 강아지가 멍멍 짖었어요.'),
+  S_('배고픈 사자','tree~🦁😋~사자가 배가 고파요./farm~🥔🍆~감자를 캐고 가지를 땄어요./tree~🐷🍪~돼지가 과자를 나눠 줬어요./tree~🦁🤝🐷~사자와 돼지는 친구가 되었어요.',
+   'tree~🦁~숲속에 사자가 살아요./tree~🦁😋~사자가 배가 고파서 어슬렁거려요./farm~🦁🥔~밭에서 감자를 캤어요./farm~🦁🍆~보라색 가지도 땄어요./tree~🐷🍪🦁~아기 돼지가 과자를 나눠 줬어요./tree~🌈🦁🐷~무지개가 뜨고 사자와 돼지는 친구가 되었어요.')]},
+'ㅉ':{'어두':[S_('짝꿍의 쪽지','room~👧📝~짝꿍이 쪽지를 보냈어요./room~👫👏~짝짝 박수를 쳤어요./town~🏪🥟~찐만두를 사 먹었어요./town~🍜😆~짜장면도 짱 맛있었어요.',
+   'room~👧📝~짝꿍이 쪽지를 보냈어요./room~📝🥟~찐만두 먹으러 가자는 쪽지였어요./room~👫👏~우리는 짝짝 박수를 쳤어요./town~🏪🥟~가게에서 찐만두를 샀어요./town~🥟♨️~찐만두가 따끈따끈해요./town~🍜😆~짜장면도 먹고 짱 맛있다고 웃었어요.'),
+  S_('아기 새','tree~🐤🎵~아기 새가 짹짹 울어요./tree~🕊️😘~엄마 새가 쪽 뽀뽀해 줘요./tree~🕊️🐛~엄마 새가 벌레를 쪼아 줘요./tree~🐰👏~친구들이 짝짝 박수를 쳐요.',
+   'tree~🪺🐤~나무 위에 아기 새가 있어요./tree~🐤🎵~아기 새가 짹짹 울어요./tree~🕊️😘~엄마 새가 날아와서 쪽 뽀뽀해 줘요./tree~🐤🕊️~아기 새가 쪼르르 엄마한테 가요./tree~🕊️🐛~엄마 새가 벌레를 쪼아 줘요./tree~🐿️🐰👏~숲속 친구들이 짝짝 박수를 쳐요.')],
+ '어중':[S_('반짝 팔찌','room~📅🎂~오늘 날짜를 보니 내 생일이에요./room~👩🎁~엄마가 선물을 줬어요./room~📿✨~왼쪽 손목에 팔찌를 꼈어요./room~😍~진짜 예뻐서 깜짝 놀랐어요.',
+   'room~📅🧒~달력에서 오늘 날짜를 봐요./room~🎂🧒~오늘은 내 생일이에요./room~👩🎁~엄마가 선물을 줬어요./room~🎁📿~상자를 여니 팔찌가 있어요./room~📿✨~왼쪽 손목에 팔찌를 꼈더니 반짝반짝 빛나요./room~😍💝~진짜 예뻐요. 깜짝 선물 고마워요.'),
+  S_('버찌 나무','farm~🌳🍒~나무에 버찌가 열렸어요./farm~🧒🧺~왼쪽 오른쪽 가지에서 버찌를 땄어요./farm~🐦😲~새가 와서 깜짝 놀랐어요./farm~🤲🐦~새에게 버찌를 나눠 줬어요.',
+   'farm~🌳🍒~마당 나무에 버찌가 주렁주렁 열렸어요./farm~⬅️🍒~왼쪽 가지에 버찌가 많아요./farm~🍒➡️~오른쪽 가지에도 있어요./farm~🧒🧺~버찌를 따서 바구니에 담았어요./farm~🐦😲~새가 날아와서 깜짝 놀랐어요./farm~🤲🐦~새에게 버찌를 조금 나눠 줬어요.')]},
+'ㅊ':{'어두':[S_('신나는 하루','room~📖💃~책을 읽고 춤을 췄어요./room~🍗🧀~치킨이랑 치즈를 먹었어요./out~🧒⚽~친구랑 축구를 했어요./out~🏆😄~최고의 하루였어요.',
+   'room~🧒📖~아침에 책을 읽었어요./room~💃🕺~책 속 친구처럼 춤을 췄어요./room~🍗😋~배가 고파서 치킨을 먹었어요./room~🧀😋~치즈도 냠냠 먹었어요./out~🧒⚽~친구랑 초록 잔디에서 축구를 했어요./out~🏆😄~최고의 하루였어요.'),
+  S_('아침 시간','room~🛏️🪟~침대에서 일어나 창문을 열었어요./room~🪥😁~칫솔로 이를 닦아요./room~👖🎒~청바지를 입고 책가방을 챙겼어요./town~🍫🥛~초콜릿 우유를 마시고 출발해요.',
+   'room~🛏️🧒~침대에서 일어났어요./room~🪟🌬️~창문을 여니 차가운 바람이 들어와요./room~🪥🧴~칫솔에 치약을 짜서 이를 닦아요./room~👖🧒~청바지를 입었어요./room~🎒~책가방을 챙겼어요./town~🍫🥛🧒~초콜릿 우유를 마시고 출발해요.')],
+ '어중':[S_('할머니 댁','out~🚂~기차를 타고 할머니 댁에 가요./farm~🌶️🥬~밭에 고추랑 배추가 있어요./room~👵🫙~할머니랑 같이 김치를 만들어요./room~😋~김치가 정말 맛있어요.',
+   'town~🧒🚂~기차를 타고 할머니 댁에 가요./out~🚂💨~기차가 칙칙폭폭 달려요./farm~👵🤗~할머니가 반갑게 안아 줬어요./farm~🌶️🥬~밭에는 고추랑 배추가 있어요./room~👵🧒🫙~할머니랑 같이 김치를 담갔어요./room~😋~김치가 정말 맛있어요.'),
+  S_('불이 났어요','town~🏠🔥~불이 났어요./town~🚒💦~소방차가 와서 물을 뿌려요./town~🚓🚑~경찰차랑 구급차도 왔어요./town~🙌~모두 무사해요.',
+   'town~🏠💨~멀리서 연기가 나요./town~🏠🔥~불이 났어요./town~🚒~삐뽀삐뽀 소방차가 왔어요./town~🧑‍🚒💦~소방관이 물을 뿌려요./town~🚓🚑~경찰차랑 구급차도 왔어요./town~👮🙌~경찰 아저씨가 도와줘서 모두 무사해요.')]}};
 const PHI={'ㅈ':12,'ㅉ':13,'ㅊ':14};
 const COLORS=['#ff8fa3','#7cc6fe','#8fd694','#ffd166','#c3a6ff','#ffa96b','#6ee0d0'];
 
-let S={ph:['ㅈ','ㅉ','ㅊ'],pos:'모두',syl:'전체',goal:10,snd:true};
+let S={ph:['ㅈ','ㅉ','ㅊ'],pos:'모두',syl:'전체',goal:10,snd:true,cuts:4};
 let custom=[];
 try{const s=JSON.parse(localStorage.getItem('sori-play-set')||'null');if(s)S=Object.assign(S,s);custom=JSON.parse(localStorage.getItem('sori-play-words')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('sori-play-set',JSON.stringify(S));localStorage.setItem('sori-play-words',JSON.stringify(custom))}catch(e){}};
@@ -583,13 +618,16 @@ function pickStory(sc,go){
   const L=items('s');
   if(!L.length){sc.innerHTML='<p class="empty">고른 목표음·위치에 맞는 이야기가 없어요. 설정을 바꿔 주세요.</p>';return}
   hint('');
-  sc.innerHTML=`<div class="picker"><h3>어떤 이야기를 할까요?</h3><div class="sgrid">${L.map((s,i)=>`<button class="scard" data-i="${i}"><span class="se">${s.l.map(x=>esc(x.e)).join('')}</span><b>${esc(s.title)}</b><small>${s.ph} · ${s.pos} · ${s.l.length}문장</small></button>`).join('')}</div></div>`;
-  sc.onclick=e=>{const b=e.target.closest('.scard');if(!b)return;sc.onclick=null;g.story=L[+b.dataset.i];go(g.story)};
+  const draw=()=>{sc.innerHTML=`<div class="picker"><h3>어떤 이야기를 할까요?</h3><div class="seg cutseg">${[4,6].map(n=>`<button data-c="${n}" aria-pressed="${S.cuts===n}">${n}컷 이야기</button>`).join('')}</div><div class="sgrid">${L.map((s,i)=>`<button class="scard" data-i="${i}"><span class="thumb c${S.cuts}">${s['c'+S.cuts].map(c=>`<span class="cut" data-bg="${c.bg}"><span class="m">${esc(c.e)}</span></span>`).join('')}</span><b>${esc(s.title)}</b><small>${s.ph} · ${s.pos} · ${S.cuts}컷</small></button>`).join('')}</div></div>`};
+  draw();
+  sc.onclick=e=>{const c=e.target.closest('[data-c]');if(c){S.cuts=+c.dataset.c;save();draw();return}
+    const b=e.target.closest('.scard');if(!b)return;sc.onclick=null;const s=L[+b.dataset.i];g.story={title:`${s.title} (${S.cuts}컷)`,l:s['c'+S.cuts]};go(g.story)};
 }
+const cutH=(x,cls,n)=>`<div class="cut ${cls||''}" data-bg="${x.bg}">${n?`<i>${n}</i>`:''}<span class="m">${esc(x.e)}</span></div>`;
 const sbtns=label=>`<div class="acts"><button data-a="say">🔊 들어 보기</button><button data-a="again">한 번 더</button><button class="yes" data-a="ok">${label}</button></div><button class="skip" data-a="skip">넘어가기</button>`;
 function retell(sc,s){
   hint('');
-  sc.innerHTML=`<div class="retell"><h3>그림 보고 혼자 이야기해 봐요</h3><div class="rrow">${s.l.map((x,i)=>`<div class="rr"><i>${i+1}</i>${esc(x.e)}</div>`).join('')}</div>
+  sc.innerHTML=`<div class="retell"><h3>그림 보고 혼자 이야기해 봐요</h3><div class="comic c${s.l.length}">${s.l.map((x,i)=>cutH(x,'',i+1)).join('')}</div>
   <div class="acts"><button class="yes" data-r="혼자 다시 말함">⭕ 혼자 말했어요</button><button data-r="도움 받아 다시 말함">도움 받아 말했어요</button><button data-r="다시 말하기 안 함">다음에 할게요</button></div></div>`;
   sc.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;g.retell=b.dataset.r;if(b.dataset.r!=='다시 말하기 안 함')cheer();finish()};
 }
@@ -605,7 +643,7 @@ function storyRun(sc,s,draw,move){
 function book(sc){
   pickStory(sc,s=>{
     const draw=i=>{const x=s.l[i];sc.querySelector('.story')?.remove();
-      sc.innerHTML=`<div class="story"><div class="page flip"><div class="pe">${esc(x.e)}</div><p class="pt">${hl(x.t)}</p><span class="pn">${esc(s.title)} · ${i+1} / ${s.l.length}</span></div>${sbtns('⭕ 잘 말했어요 · 다음 장')}</div>`;
+      sc.innerHTML=`<div class="story"><div class="page flip">${cutH(x,'big',i+1)}<p class="pt">${hl(x.t)}</p><span class="pn">${esc(s.title)} · ${i+1} / ${s.l.length}컷</span></div><div class="strip">${s.l.map((c,k)=>cutH(c,k===i?'now':k<i?'done':'')).join('')}</div>${sbtns('⭕ 잘 말했어요 · 다음 컷')}</div>`;
       hint(i===0?'첫 장을 읽어 봐요!':'')};
     const move=(i,end)=>{if(!end)draw(i)};
     storyRun(sc,s,draw,move);
@@ -618,7 +656,7 @@ function train(sc){
     sc.innerHTML=`<div class="story"><div class="page" id="sign"></div><div class="track"><div class="rail"></div>${Array.from({length:n+1},(_,i)=>`<span class="st${i===n?' end':''}" style="left:${X(i)}%"></span>`).join('')}<div class="train" id="trn" style="left:${X(0)}%">🚂</div></div>${sbtns('⭕ 잘 말했어요 · 출발!')}</div>`;
     const sts=sc.querySelectorAll('.st');
     const draw=i=>{const x=s.l[i];$('sign').classList.remove('flip');void $('sign').offsetWidth;$('sign').classList.add('flip');
-      $('sign').innerHTML=`<div class="pe">${esc(x.e)}</div><p class="pt">${hl(x.t)}</p><span class="pn">${esc(s.title)} · ${i+1}번째 역</span>`;
+      $('sign').innerHTML=`${cutH(x,'big',i+1)}<p class="pt">${hl(x.t)}</p><span class="pn">${esc(s.title)} · ${i+1}번째 역</span>`;
       sts.forEach((el,k)=>el.classList.toggle('on',k<=i));hint(i===0?'첫 번째 역이에요!':'')};
     const move=(i,end)=>{$('trn').style.left=X(i)+'%';sc.dataset.lock='1';later(()=>delete sc.dataset.lock,1250);for(let k=0;k<3;k++)later(()=>tone(392,.12,'square'),k*250);
       if(end){sts.forEach(el=>el.classList.add('on'));hint('도착했어요!')}else later(()=>draw(i),1200)};
@@ -634,9 +672,9 @@ const GAMES=[
  {lv:'구',k:'p',name:'소리 가게',desc:'진열대에서 물건을 골라 담아요',art:'🛒',c:'#8fd694',bag:'장바구니',hint:'물건을 골라 말해 봐요!',start:shop},
  {lv:'구',k:'p',name:'소리 택배',desc:'상자를 열고 트럭에 실어요',art:'📦',c:'#ffd166',bag:'실은 택배',hint:'상자를 눌러 열어요!',start:deliv},
  {lv:'구',k:'p',name:'숲속 숨은 그림',desc:'나무 뒤에 숨은 그림을 찾아요',art:'🌳',c:'#bfe8a8',bag:'찾은 그림',hint:'나무를 눌러 찾아봐요!',start:hide},
- {lv:'이야기',k:'s',name:'소리 그림책',desc:'한 장씩 말하고 넘겨요',art:'📖',c:'#ff8fa3',hint:'',start:book},
- {lv:'이야기',k:'s',name:'소리 기차 여행',desc:'역마다 한 문장씩 말해요',art:'🚂',c:'#c3a6ff',hint:'',start:train}];
-const LV=[['단어','1~3음절 단어','#3ccf7a'],['구','두 낱말 구','#ffd166'],['이야기','7~8문장 이야기','#ff8fa3']];
+ {lv:'이야기',k:'s',name:'소리 그림책',desc:'한 컷씩 말하고 넘겨요',art:'📖',c:'#ff8fa3',hint:'',start:book},
+ {lv:'이야기',k:'s',name:'소리 기차 여행',desc:'역마다 한 컷씩 말해요',art:'🚂',c:'#c3a6ff',hint:'',start:train}];
+const LV=[['단어','1~3음절 단어','#3ccf7a'],['구','두 낱말 구','#ffd166'],['이야기','4컷·6컷 그림 이야기','#ff8fa3']];
 
 function home(){
   $('levels').innerHTML=LV.map(([lv,d,c],n)=>`<section class="lv"><h2><i class="step" style="--s:${c}">${n+1}</i>${lv} 수준 <span>${d}</span></h2><div class="ggrid">${GAMES.map((x,i)=>x.lv!==lv?'':`<button class="gcard" data-g="${i}"><div class="gart" style="--c:${x.c}">${x.art}</div><div class="gname">${x.name}</div><div class="gdesc">${x.desc}</div></button>`).join('')}</div></section>`).join('');
@@ -743,7 +781,7 @@ function renderPaper(){
   h+=`<div class="sec">오늘 요약</div><table class="t"><tr><th>수준</th><th>게임</th><th>항목 수</th><th>첫 시도 정확</th><th>정반응/시도</th><th>정반응률</th></tr>${rows}<tr><td><b>전체</b></td><td></td><td>${all.k}</td><td>${all.f}/${all.k}</td><td>${all.o}/${all.n}</td><td><b>${all.p}%</b></td></tr></table>`;
   h+=(ko&&ko.memo?`<p style="margin:0 0 4px">아동 메모: ${esc(ko.memo)}</p>`:'')+`<div class="sec">회기별 정오반응 <small style="font:12px 'Gowun Dodum';color:#666">O 정반응 · X 오반응 · – 넘김</small></div>`;
   h+=SS.map(x=>{const c=calc(x.items);return `<div class="sess"><h4>${x.tm} · ${esc(x.game)} <small>${x.lv} 수준 · ${esc(x.ph)} ${x.pos}${x.story?` · 「${esc(x.story)}」`:''} · 정반응률 ${c.p}%</small></h4>
-  <table class="t"><tr><th style="width:36px">#</th><th>목표 ${x.lv==='이야기'?'문장':'낱말'}</th><th style="width:38%">정오반응</th><th style="width:96px">정반응/시도</th></tr>${x.items.map((it,i)=>{const a=[...it.seq].filter(c=>c!=='-');return `<tr><td>${i+1}</td><td class="l">${esc(it.e)} ${esc(it.t)}</td><td class="l">${[...it.seq].map(mk).join('')}</td><td>${a.filter(c=>c==='O').length}/${a.length}</td></tr>`}).join('')}</table>${x.retell?`<p style="margin:2px 0 0">다시 말하기: <b>${esc(x.retell)}</b></p>`:''}</div>`}).join('');
+  <table class="t"><tr><th style="width:36px">#</th><th>목표 ${x.lv==='이야기'?'컷 문장':'낱말'}</th><th style="width:38%">정오반응</th><th style="width:96px">정반응/시도</th></tr>${x.items.map((it,i)=>{const a=[...it.seq].filter(c=>c!=='-');return `<tr><td>${i+1}</td><td class="l">${esc(it.e)} ${esc(it.t)}</td><td class="l">${[...it.seq].map(mk).join('')}</td><td>${a.filter(c=>c==='O').length}/${a.length}</td></tr>`}).join('')}</table>${x.retell?`<p style="margin:2px 0 0">다시 말하기: <b>${esc(x.retell)}</b></p>`:''}</div>`}).join('');
   const wm=new Map();SS.filter(x=>x.lv!=='이야기').forEach(x=>x.items.forEach(it=>{const a=[...it.seq].filter(c=>c!=='-');const need=!a.length||a[0]!=='O';const o=wm.get(it.t);wm.set(it.t,{...it,need:need||(o&&o.need)})}));
   const st=[...new Set(SS.filter(x=>x.story).map(x=>x.story))];
   h+=`<div class="sec" style="--s:#ffd166">오늘 학습한 낱말 (${wm.size}개)</div><p class="cap2">집에서 하루에 한 번씩 소리 내어 말하고 □에 표시해요. 빨간 테두리는 첫 시도에 어려웠던 낱말이에요.</p>
