@@ -124,13 +124,20 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .car .wimg{width:60px;height:60px}
 .car i{position:absolute;bottom:-14px;width:24px;height:24px;border-radius:50%;background:#4a3b2d;border:3px solid #fffdf4}.car i:first-of-type{left:12px}.car i:last-of-type{right:12px}
 .wtr2{height:auto;aspect-ratio:3/2;width:min(900px,100%,calc((100vh - 330px)*1.5));background:url(img/ui/trainbg.webp) center/cover}
-.wtr2 .trk{bottom:23%;gap:0;align-items:flex-end}
-.eng2{flex:none;width:clamp(110px,17%,170px)}.eng2 img{width:100%;display:block}
-.car2{flex:none;position:relative;width:clamp(90px,14%,140px);display:flex;flex-direction:column;align-items:center;animation:pop .4s;margin-right:-4px}
-.car2>img{width:100%;display:block}
-.car2 .cg{position:relative;z-index:0;margin-bottom:-38%;width:74%;aspect-ratio:1;display:grid;place-items:center;font-size:40px}
-.car2 .cg .wimg{width:100%;height:100%;object-fit:contain}
-.car2>img{position:relative;z-index:1}
+.wtr2 .trk{bottom:22.5%;gap:0;align-items:flex-end;justify-content:flex-start;overflow:hidden;padding:0 4% 0 0}
+.eng2{position:relative;flex:none;width:clamp(120px,20%,190px)}.eng2 img{width:100%;display:block;position:relative;z-index:1}
+.car2{flex:none;position:relative;width:clamp(104px,16%,156px);display:flex;flex-direction:column;align-items:center;margin-right:-3px}
+.car2>img{width:100%;display:block;position:relative;z-index:1}
+.car2 .cg{position:relative;z-index:0;margin-bottom:-17%;width:80%;aspect-ratio:1;display:grid;place-items:center;font-size:44px;background:#fffdf4;border:3px solid var(--line);border-radius:50%;box-shadow:0 3px 0 rgba(59,47,30,.25)}
+.car2 .cg .wimg{width:84%;height:84%;object-fit:contain}
+.car2.new{animation:carIn .6s cubic-bezier(.3,1.2,.5,1) both}
+.car2.new .cg{animation:paxIn .55s cubic-bezier(.3,1.6,.5,1) .55s both}
+@keyframes carIn{from{transform:translateX(-80px);opacity:0}to{transform:none;opacity:1}}
+@keyframes paxIn{from{transform:translateY(-160%) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.trk.chug .car2,.trk.chug .eng2{animation:chug .22s ease-in-out 4 alternate}
+@keyframes chug{to{transform:translateY(-3px)}}
+.puff{position:absolute;z-index:2;left:22%;top:-4%;width:28%;aspect-ratio:1;border-radius:50%;background:#fff;border:2px solid rgba(59,47,30,.25);animation:puff 1.4s ease-out forwards;pointer-events:none}
+@keyframes puff{from{transform:translate(0,0) scale(.4);opacity:.95}to{transform:translate(-30%,-160%) scale(1.5);opacity:0}}
 .rails{position:absolute;left:0;right:0;bottom:28px;height:8px;background:#8a7a5c;border-top:3px solid var(--line);border-bottom:3px solid var(--line)}
 .ticket{position:absolute;right:16px;top:16px;border:4px solid var(--line);border-radius:18px;background:#fffdf4;font-size:22px;padding:8px 16px;box-shadow:0 5px 0 var(--line)}
 /* 보물 */
@@ -1328,9 +1335,14 @@ function board(sc){
 }
 /* ---------- 새 놀이: 소리 기차 (낱말·구·문장) ---------- */
 function wtrain(sc){
-  sc.innerHTML=`<div class="wtr wtr2"><div class="trk" id="trk"><div class="eng2"><img src="img/ui/engine.webp" alt="기차"></div></div><button class="ticket" id="tk">🎫 손님 태우기</button></div>`;
-  $('tk').onclick=()=>{if(pend)return;tone(600,.1);const it=next();judge(it,x=>{$('trk').insertAdjacentHTML('beforeend',`<div class="car2"><span class="cg">${pic(x)}</span><img src="img/ui/wagon${1+g.got.length%2}.webp" alt=""></div>`);const t=$('trk');t.scrollLeft=t.scrollWidth;for(let k=0;k<2;k++)later(()=>tone(392,.1,'square'),k*200);
-    if(g.got.length>=GOAL())$('trk').classList.add('go')})};
+  const car=(x,i,isNew)=>`<div class="car2${isNew?' new':''}"><span class="cg">${pic(x)}</span><img src="img/ui/wagon${1+i%2}.webp" alt=""></div>`;
+  sc.innerHTML=`<div class="wtr wtr2"><div class="trk" id="trk"><div class="eng2" id="eng"><img src="img/ui/engine.webp" alt="기차"></div>${g.got.map((x,i)=>car(x,i)).reverse().join('')}</div><button class="ticket" id="tk">🎫 손님 태우기</button></div>`;
+  const puff=()=>{const e=$('eng');if(!e)return;for(let k=0;k<3;k++)later(()=>{const p=document.createElement('i');p.className='puff';e.appendChild(p);setTimeout(()=>p.remove(),1400)},k*220)};
+  $('tk').onclick=()=>{if(pend)return;tone(600,.1);const it=next();judge(it,x=>{
+    $('eng').insertAdjacentHTML('afterend',car(x,g.got.length-1,true));puff();
+    later(()=>{tone(523,.09,'triangle');later(()=>tone(784,.12,'triangle'),120)},650);
+    later(()=>{for(let k=0;k<2;k++)later(()=>tone(392,.1,'square'),k*200);$('trk').classList.add('chug');later(()=>$('trk')&&$('trk').classList.remove('chug'),900)},1000);
+    if(g.got.length>=GOAL())later(()=>{puff();$('trk').classList.add('go')},1300)})};
 }
 /* ---------- 새 놀이: 보물 찾기 ---------- */
 function treasure(sc){
