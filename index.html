@@ -25,6 +25,13 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 </head>
 <body>
 <style>
+.lock{position:relative;filter:grayscale(.85);opacity:.55}
+.lock::after{content:"🔒";position:absolute;right:10px;top:8px;font-size:22px;filter:none}
+.lvb.lock::after{right:8px;top:6px}
+.lvtabs .lock::after{right:-8px;top:-12px;font-size:18px}.lvtabs .lock{position:relative}
+.freebar{max-width:1080px;margin:0 auto 12px;background:#fff0bf;border:3px dashed #d9b44a;border-radius:16px;padding:6px 14px;font:16px Jua,sans-serif;text-align:center}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:30;background:#4a3b2d;color:#fff;font:18px Jua,sans-serif;padding:10px 20px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
 .sky2{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cpath%20d%3D%27M6%206%20L20%2020%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M18%2018%20L44%2044%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%279%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M18%2018%20L44%2044%27%20stroke%3D%27%23ffd166%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M42%2042%20L58%2046%20L52%2052%20L46%2058%20L42%2042Z%27%20fill%3D%27%23ff8f85%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%272.5%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") 5 5,crosshair}.sky2 .bl{cursor:inherit}
 .dart{position:absolute;z-index:4;width:56px;height:56px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2764%27%20height%3D%2764%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cpath%20d%3D%27M6%206%20L20%2020%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M18%2018%20L44%2044%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%279%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M18%2018%20L44%2044%27%20stroke%3D%27%23ffd166%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M42%2042%20L58%2046%20L52%2052%20L46%2058%20L42%2042Z%27%20fill%3D%27%23ff8f85%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%272.5%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") center/contain no-repeat;transition:left .22s ease-in,top .22s ease-in;transform:translate(-8%,-8%)}
 .pond{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2772%27%20height%3D%2772%27%20viewBox%3D%270%200%2072%2072%27%3E%3Cpath%20d%3D%27M6%2066%20L50%208%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%279%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M6%2066%20L50%208%27%20stroke%3D%27%23c98a4b%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2714%27%20cy%3D%2755%27%20r%3D%276%27%20fill%3D%27%23ff8f85%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%272.5%27/%3E%3Cpath%20d%3D%27M50%208%20L54%2044%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M54%2044%20q0%209%20-6%207%27%20fill%3D%27none%27%20stroke%3D%27%233b2f1e%27%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E") 52 52,pointer}
@@ -342,6 +349,7 @@ footer::before{display:none}
       </svg>
     </div>
   </section>
+  <p class="freebar" id="freeBar" hidden>무료 체험판이에요 · ㅈ·ㅉ·ㅊ 낱말 놀이를 모두 해 볼 수 있어요</p>
   <h3 class="h3">차근차근 소리를 연습해요!</h3>
   <div class="lvc" id="lvCards"></div>
   <div class="tmenu">
@@ -683,6 +691,9 @@ footer::before{display:none}
     </div>
     <p class="msg" id="msg">어떤 음소의 어느 위치인지 자동으로 찾아요. 그림 칸에는 이모지를 넣어 주세요.</p>
     <div class="chips" id="preview"></div>
+    <h3>전체 버전</h3>
+    <p class="msg" id="proMsg"></p>
+    <div class="row" id="proRow"><input id="proCode" placeholder="전체 버전 코드" maxlength="20"><button class="btn" id="proBtn">열기</button></div>
     <button class="btn done" id="closeSet">다 했어요</button>
   </div>
 </div>
@@ -756,6 +767,7 @@ footer::before{display:none}
   </div>
 </div>
 <div class="confetti" id="conf"></div>
+<div id="toast"></div>
 
 <script>
 {
@@ -1117,7 +1129,7 @@ const GM={
 function chips(id,opts,on,set,cb){$(id).innerHTML=opts.map(([v,t])=>`<button data-v="${esc(v)}" aria-pressed="${on(v)}">${t}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);cb()})}
 function tgtChips(T,ids,cb,story){
   const G=grp(T.g);
-  chips(ids[0],GR.map(x=>[x.id,x.name]),v=>T.g===v,v=>{if(T.g===v)return;const N=grp(v);T.g=v;T.ph=[...N.ph];T.pos=[...gpos(N)]},cb);
+  chips(ids[0],GR.filter(x=>gOK(x.id)).map(x=>[x.id,x.name]),v=>T.g===v,v=>{if(T.g===v)return;const N=grp(v);T.g=v;T.ph=[...N.ph];T.pos=[...gpos(N)]},cb);
   $(ids[1]).parentElement.hidden=story||!G.ph.length;
   chips(ids[1],G.ph.map(x=>[x,x]),v=>T.ph.includes(v),v=>{const n=T.ph.includes(v)?T.ph.filter(x=>x!==v):G.ph.filter(x=>x===v||T.ph.includes(x));if(n.length)T.ph=n},cb);
   $(ids[2]).parentElement.hidden=!!story;
@@ -1348,9 +1360,9 @@ const lvGames=L=>L.k==='s'?['book','train']:WGAMES;
 let curLv=0,PO=null;
 const imgT=(w,e)=>{const id=WIMG[w];return id?`<img src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${esc(e||'⭐')}'))">`:(e||'⭐')};
 function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
-function tabs(id,cb){$(id).innerHTML=LVS.map((L,i)=>`<button data-l="${i}" aria-pressed="${i===curLv}" style="--c:${L.c}">${i+1}. ${L.lv}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-l]');if(b){curLv=+b.dataset.l;cb()}}}
-function renderHome(){$('lvCards').innerHTML=LVS.map((L,i)=>`<button class="lvb" data-l="${i}" style="--c:${L.c};--d:${L.d}"><small>${i+1}단계</small><img src="img/words/${L.img}.webp" alt=""><b>${L.lv}</b></button>`).join('')}
-$('lvCards').onclick=e=>{const b=e.target.closest('[data-l]');if(b){curLv=+b.dataset.l;openPhon()}};
+function tabs(id,cb){$(id).innerHTML=LVS.map((L,i)=>`<button data-l="${i}" aria-pressed="${i===curLv}" class="${lvOK(i)?'':'lock'}" style="--c:${L.c}">${i+1}. ${L.lv}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(!lvOK(+b.dataset.l))return lockMsg();curLv=+b.dataset.l;cb()}}
+function renderHome(){$('lvCards').innerHTML=LVS.map((L,i)=>`<button class="lvb${lvOK(i)?'':' lock'}" data-l="${i}" style="--c:${L.c};--d:${L.d}"><small>${i+1}단계</small><img src="img/words/${L.img}.webp" alt=""><b>${L.lv}</b></button>`).join('')}
+$('lvCards').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;if(!lvOK(+b.dataset.l))return lockMsg();curLv=+b.dataset.l;openPhon()};
 const exPick=L=>{const s=L.filter(x=>picId(x.t)),one=s.filter(x=>{const n=[...x.t].length;return n>=2&&n<=3});return one[0]||s[0]||L[0]||null};
 const hlx=(t,h)=>[...t].map((c,i)=>h.has(i)?`<em>${esc(c)}</em>`:esc(c)).join('');
 const GC=['#fde2df','#fff0bf','#e1f2dc','#dfe9f7','#efe3fb','#ffe3c9','#d9f3ef','#fbe0ee','#e6f0c9','#f3e6d6'];
@@ -1362,9 +1374,9 @@ function openPhon(){
     const btns=L.k==='s'?`<button class="all" data-g="${G.id}" data-p="*">이야기 ${G.t.length}편 보기</button>`
       :G.ph.length>1?G.ph.map(p=>`<button data-g="${G.id}" data-p="${p}">${p}</button>`).join('')+`<button class="all" data-g="${G.id}" data-p="*">${G.ph.join('·')} 모두</button>`
       :`<button class="all" data-g="${G.id}" data-p="*">${G.name} 연습하기</button>`;
-    return `<div class="phc">${head}<div class="phb">${btns}</div></div>`}).join('');
+    return `<div class="phc${gOK(G.id)?'':' lock'}" data-lock="${gOK(G.id)?'':1}">${head}<div class="phb">${btns}</div></div>`}).join('');
   view('phon')}
-$('phGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=grp(b.dataset.g),ph=b.dataset.p==='*'?[...G.ph]:[b.dataset.p];
+$('phGrid').onclick=e=>{const lk=e.target.closest('[data-lock="1"]');if(lk)return lockMsg();const b=e.target.closest('[data-g]');if(!b)return;const G=grp(b.dataset.g),ph=b.dataset.p==='*'?[...G.ph]:[b.dataset.p];
   if(LVS[curLv].k==='s'){setTarget({g:G.id,ph:[...G.ph],pos:gpos(G),syl:'전체'});openMenu();return}
   openPosi(G.id,ph)};
 $('phBack').onclick=()=>goHome();
@@ -1413,7 +1425,7 @@ $('menuGrid').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;cons
 function openMenu(){stop();g=null;$('res').classList.remove('on');kidBtn();renderMenu();view('menu')}
 $('menuBack').onclick=()=>{const G=grp(R.g);LVS[curLv].k==='s'||!G.ph.length&&!posAvail(G,R.ph).length?openPhon():openPosi(R.g,R.ph)};
 $('menuChg').onclick=openPhon;
-$('tStart').onclick=()=>{const k=kidObj();if(k&&k.t){R=JSON.parse(JSON.stringify(k.t));openMenu()}else openPick()};
+$('tStart').onclick=()=>{const k=kidObj();if(k&&k.t&&gOK(k.t.g)){R=JSON.parse(JSON.stringify(k.t));freeGuard();openMenu()}else if(k){freeGuard();openPhon()}else openPick()};
 
 /* ---------- 아동 등록 ---------- */
 let KIDS=[],KID='',kform=null,kedit=null,kdel=null;
@@ -1450,14 +1462,24 @@ function openPick(){const n=kcount();
   $('pkList').innerHTML=KIDS.length?KIDS.map(k=>`<button class="pkb${k.id===KID?' on':''}" data-id="${esc(k.id)}"><span style="font-size:34px">🧒</span><span><b>${esc(k.name)}${k.age?` <small style="display:inline">(${esc(k.age)})</small>`:''}</b><small>${esc(tLab(k.t))} · 기록 ${n[k.id]||0}회</small></span></button>`).join(''):'<p class="msg">아직 등록한 아동이 없어요. 새 아동을 등록하거나 아동 없이 놀 수 있어요.</p>';
   $('pk').classList.add('on')}
 $('tPick').onclick=openPick;
-$('pkList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;useKid(b.dataset.id);$('pk').classList.remove('on');openMenu()};
+$('pkList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;useKid(b.dataset.id);$('pk').classList.remove('on');freeGuard();gOK(R.g)&&kidObj()&&gOK(kidObj().t.g)?openMenu():openPhon()};
 $('pkNone').onclick=()=>{useKid('');$('pk').classList.remove('on');openPhon()};
 $('pkNew').onclick=()=>{$('pk').classList.remove('on');openKids()};
 $('pkX').onclick=()=>$('pk').classList.remove('on');
 $('pk').onclick=e=>{if(e.target.id==='pk')$('pk').classList.remove('on')};
 
+
+/* ---------- 무료 체험판 ---------- */
+const PRO_CODE='신호등2027',FREE_G='j';
+const isFree=()=>{try{return localStorage.getItem('sori-play-pro')!==PRO_CODE}catch(e){return true}};
+const lvOK=i=>!isFree()||LVS[i].k==='w',gOK=id=>!isFree()||id===FREE_G;
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+const lockMsg=()=>toast('무료 체험판은 ㅈ·ㅉ·ㅊ 낱말만 할 수 있어요');
+function freeGuard(){if(!isFree())return;if(!lvOK(curLv))curLv=0;if(R.g!==FREE_G)R={g:FREE_G,ph:['ㅈ','ㅉ','ㅊ'],pos:['어두','어중'],syl:'전체'}}
+function proUI(){const f=isFree();$('freeBar').hidden=!f;$('proMsg').textContent=f?'지금은 무료 체험판(ㅈ·ㅉ·ㅊ 낱말)이에요. 코드를 넣으면 모든 음소와 단계가 열려요.':'전체 버전이 열려 있어요.';$('proRow').hidden=!f;renderHome()}
+$('proBtn').onclick=()=>{if($('proCode').value.trim()===PRO_CODE){try{localStorage.setItem('sori-play-pro',PRO_CODE)}catch(e){}$('proCode').value='';proUI();toast('전체 버전이 열렸어요!')}else $('proMsg').textContent='코드가 맞지 않아요.'};
 try{speechSynthesis.getVoices()}catch(e){}
-renderHome();kidBtn();
+freeGuard();proUI();kidBtn();
 }
 </script>
 </body>
