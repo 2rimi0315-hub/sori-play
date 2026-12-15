@@ -847,7 +847,7 @@ footer::before{display:none}
 .ctoy:nth-of-type(even){bottom:6%;z-index:1}
 .ctoy.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 .ctoy.held{position:relative;bottom:auto;left:auto!important;width:92%;transform:none;margin-top:-46%;z-index:0}
-.ctoy.drop{animation:tdrop .55s ease-in forwards}
+.ctoy.tfall{animation:tdrop .55s ease-in forwards}
 @keyframes tdrop{to{transform:translateY(220%);opacity:0}}
 .cdoor{position:absolute;left:12.7%;top:80.6%;width:22.4%;height:10.4%;display:grid;place-items:center;pointer-events:none}
 .cdoor img{width:78%;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -861,6 +861,10 @@ footer::before{display:none}
 .cs i{position:absolute;right:-6px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:#fffdf4;border:2px solid var(--line);display:grid;place-items:center;font-size:16px;font-style:normal;overflow:hidden}
 .cs i .wimg{width:100%;height:100%;object-fit:contain}
 .cs.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.pond .rod{position:absolute;z-index:4;width:132px;height:132px;margin:-96px 0 0 -96px;pointer-events:none;transition:left .18s ease-out,top .18s ease-out;filter:drop-shadow(0 3px 0 rgba(59,47,30,.25))}
+.pond .rod svg{width:100%;height:100%;display:block;transform-origin:10% 90%}
+.pond .rod.cast svg{animation:rodcast .45s ease-out}
+@keyframes rodcast{0%{transform:rotate(-24deg)}55%{transform:rotate(8deg)}100%{transform:rotate(0)}}
 </style>
 <div class="modal" id="res" role="dialog" aria-label="결과">
   <div class="sheet">
@@ -1166,7 +1170,14 @@ function fish(sc){
   const lanes=[8,26,44,62,78];
   const f=i=>`<button class="fish" data-i="${i}" style="top:${lanes[i]}%;animation-duration:${8+Math.random()*6}s;animation-delay:-${(Math.random()*8).toFixed(1)}s" aria-label="물고기"><span>${pick(['🐟','🐠','🐡'])}</span></button>`;
   sc.innerHTML=`<div class="pond"><span class="pad" style="right:4%;top:4%">🪷</span><span class="pad" style="left:3%;bottom:3%">🪷</span>${lanes.map((_,i)=>f(i)).join('')}</div>`;
-  const pond=sc.querySelector('.pond');pond.onpointerdown=e=>{if(pend)return;const r=pond.getBoundingClientRect(),d=document.createElement('i');d.className='drop';d.style.left=(e.clientX-r.left)+'px';d.style.setProperty('--y',Math.max(20,e.clientY-r.top-10)+'px');pond.appendChild(d);setTimeout(()=>d.remove(),700)};
+  const pond=sc.querySelector('.pond');
+  const rod=document.createElement('i');rod.className='rod';rod.innerHTML=`<svg viewBox="0 0 72 72"><path d="M6 66 L50 8" stroke="#3b2f1e" stroke-width="9" stroke-linecap="round"/><path d="M6 66 L50 8" stroke="#c98a4b" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="55" r="6" fill="#ff8f85" stroke="#3b2f1e" stroke-width="2.5"/><path d="M50 8 L54 44" stroke="#3b2f1e" stroke-width="1.6"/><path d="M54 44 q0 9 -6 7" fill="none" stroke="#3b2f1e" stroke-width="3" stroke-linecap="round"/></svg>`;pond.appendChild(rod);
+  const touchy=matchMedia('(hover: none)').matches;rod.hidden=!touchy;
+  const rodAt=(x,y)=>{rod.style.left=x+'px';rod.style.top=y+'px'};
+  requestAnimationFrame(()=>{const r=pond.getBoundingClientRect();rodAt(r.width*.62,r.height*.55)});
+  pond.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){rod.hidden=true;return}const r=pond.getBoundingClientRect();rodAt(e.clientX-r.left,e.clientY-r.top)});
+  pond.onpointerdown=e=>{if(e.pointerType!=='mouse'){const r0=pond.getBoundingClientRect();rod.hidden=false;rodAt(e.clientX-r0.left,e.clientY-r0.top);rod.classList.remove('cast');void rod.offsetWidth;rod.classList.add('cast')}else rod.hidden=true;
+    if(pend)return;const r=pond.getBoundingClientRect(),d=document.createElement('i');d.className='drop';d.style.left=(e.clientX-r.left)+'px';d.style.setProperty('--y',Math.max(20,e.clientY-r.top-10)+'px');pond.appendChild(d);setTimeout(()=>d.remove(),700)};
   sc.onclick=e=>{const b=e.target.closest('.fish');if(!b||pend||b.classList.contains('caught'))return;
     b.classList.add('caught');tone(520,.12);tone(900,.2,'triangle');
     later(()=>judge(next(),()=>later(()=>{b.outerHTML=f(+b.dataset.i)},250),()=>b.classList.remove('caught')),450)};
@@ -1530,7 +1541,7 @@ function claw(sc){
     later(()=>{$('cimg').src='img/ui/claw_closed.webp';tone(220,.08,'square');t.classList.add('held');claw.appendChild(t);t.style.left='50%'},900);
     later(()=>{claw.classList.remove('down');tone(392,.2,'triangle')},1250);
     later(()=>{claw.classList.add('slow');setX(DOOR)},2000);
-    later(()=>{$('cimg').src='img/ui/claw_open.webp';t.classList.add('drop');tone(660,.12)},2900);
+    later(()=>{$('cimg').src='img/ui/claw_open.webp';t.classList.add('tfall');tone(660,.12)},2900);
     later(()=>{t.remove();const d=$('cdoor');d.innerHTML=`<img src="${t.src}" alt="">`;d.classList.add('got');tone(880,.15,'triangle');
       const it=next(),type=t.dataset.t;
       judge(it,()=>{d.innerHTML='';d.classList.remove('got');$('cshelf').insertAdjacentHTML('beforeend',`<span class="cs new"><img src="img/ui/toy_${type}.webp" alt=""><i>${pic(it)}</i></span>`);refill(tx);reset()},
