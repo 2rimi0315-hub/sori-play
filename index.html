@@ -494,7 +494,30 @@ footer::before{display:none}
 .pfoot{margin-top:18px;font:12px Jua,sans-serif;color:#888;text-align:center}
 .pempty{padding:40px 0;text-align:center;font-size:16px;color:#666}
 #imgEl{max-width:100%;border:1px solid #ccc;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
-@media print{body>*:not(#sheet){display:none!important}#sheet>*:not(.paperwrap){display:none!important}.paper{box-shadow:none;border:0;width:auto;min-width:0;padding:0}}
+@page{size:A4;margin:12mm 11mm 13mm}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#sheet){display:none!important}#sheet>*:not(.paperwrap){display:none!important}
+  #sheet,.paperwrap{padding:0!important;margin:0!important;overflow:visible!important;display:block!important}
+  .paper{box-shadow:none;border:0;width:auto;min-width:0;max-width:none;padding:0;font-size:11.5px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .paper h1{font-size:22px;margin:2px 0 8px}
+  .info{margin-bottom:8px;break-inside:avoid}
+  .sec{font-size:15px;margin:12px 0 4px;break-after:avoid;page-break-after:avoid}
+  .sess{margin-bottom:8px}
+  .sess h4{font-size:13.5px;break-after:avoid;page-break-after:avoid}
+  .t{margin:2px 0 6px}
+  .t th,.t td{padding:2px 5px}
+  .t thead{display:table-header-group}
+  .t tr{break-inside:avoid;page-break-inside:avoid}
+  .paper .wimg{width:18px!important;height:18px!important}
+  .mk{width:17px;height:17px;line-height:14px;font-size:10.5px}
+  .cap2{break-after:avoid}
+  .wl{gap:4px}.wl>div{break-inside:avoid;padding:2px 6px}
+  .memo{break-inside:avoid;resize:none;min-height:70px}
+  .hw,.mm{break-inside:avoid;page-break-inside:avoid}
+  .memo::placeholder,.fill::placeholder{color:transparent}
+  .pfoot{margin-top:10px}
+}
 </style>
 <div id="sheet">
   <div class="gbar">
@@ -1390,16 +1413,16 @@ function renderPaper(){
   if(!SS.length){$('paper').innerHTML=h+'<p class="pempty">이 날은 아직 기록이 없어요. 게임을 하면 여기에 쌓여요.</p>';bindFill();return}
   const rows=['낱말','구','문장','이야기'].map(lv=>{const ss=SS.filter(x=>x.lv===lv||lv==='낱말'&&x.lv==='단어');if(!ss.length)return '';const c=calc(ss.flatMap(x=>x.items));return `<tr><td>${lv}</td><td class="l">${[...new Set(ss.map(x=>x.game))].join(', ')}</td><td>${c.k}</td><td>${c.f}/${c.k}</td><td>${c.o}/${c.n}</td><td>${c.c}</td><td><b>${c.p}%</b></td></tr>`}).join('');
   const all=calc(SS.flatMap(x=>x.items));
-  h+=`<div class="sec">오늘 요약</div><table class="t"><tr><th>수준</th><th>게임</th><th>항목 수</th><th>첫 시도 정확</th><th>정반응/시도</th><th>단서</th><th>정반응률</th></tr>${rows}<tr><td><b>전체</b></td><td></td><td>${all.k}</td><td>${all.f}/${all.k}</td><td>${all.o}/${all.n}</td><td>${all.c}</td><td><b>${all.p}%</b></td></tr></table>`;
+  h+=`<div class="sec">오늘 요약</div><table class="t"><thead><tr><th>수준</th><th>게임</th><th>항목 수</th><th>첫 시도 정확</th><th>정반응/시도</th><th>단서</th><th>정반응률</th></tr></thead>${rows}<tr><td><b>전체</b></td><td></td><td>${all.k}</td><td>${all.f}/${all.k}</td><td>${all.o}/${all.n}</td><td>${all.c}</td><td><b>${all.p}%</b></td></tr></table>`;
   h+=(ko&&ko.memo?`<p style="margin:0 0 4px">아동 메모: ${esc(ko.memo)}</p>`:'')+`<div class="sec">회기별 정오반응 <small style="font:12px 'Gowun Dodum';color:#666">O 정반응 · △ 단서 후 정반응 · X 오반응 · – 넘김</small></div>`;
   h+=SS.map(x=>{const c=calc(x.items);return `<div class="sess"><h4>${x.tm} · ${esc(x.game)} <small>${x.lv} 수준 · ${esc(x.ph)} ${x.pos}${x.story?` · 「${esc(x.story)}」`:''} · 정반응률 ${c.p}%</small></h4>
-  <table class="t"><tr><th style="width:36px">#</th><th>목표 ${x.lv==='이야기'?'컷 문장':(x.lv==='단어'||x.lv==='낱말')?'낱말':x.lv}</th><th style="width:38%">정오반응</th><th style="width:96px">정반응/시도</th></tr>${x.items.map((it,i)=>{const a=[...it.seq].filter(c=>c!=='-');return `<tr><td>${i+1}</td><td class="l">${pic(it)} ${esc(it.t)}</td><td class="l">${[...it.seq].map(mk).join('')}${it.ct&&it.ct.length?` <small style="color:#8a6d1f">(${it.ct.join('·')})</small>`:''}</td><td>${a.filter(c=>c==='O').length}/${a.length}</td></tr>`}).join('')}</table>${x.retell?`<p style="margin:2px 0 0">다시 말하기: <b>${esc(x.retell)}</b></p>`:''}</div>`}).join('');
+  <table class="t"><thead><tr><th style="width:36px">#</th><th>목표 ${x.lv==='이야기'?'컷 문장':(x.lv==='단어'||x.lv==='낱말')?'낱말':x.lv}</th><th style="width:38%">정오반응</th><th style="width:96px">정반응/시도</th></tr></thead>${x.items.map((it,i)=>{const a=[...it.seq].filter(c=>c!=='-');return `<tr><td>${i+1}</td><td class="l">${pic(it)} ${esc(it.t)}</td><td class="l">${[...it.seq].map(mk).join('')}${it.ct&&it.ct.length?` <small style="color:#8a6d1f">(${it.ct.join('·')})</small>`:''}</td><td>${a.filter(c=>c==='O').length}/${a.length}</td></tr>`}).join('')}</table>${x.retell?`<p style="margin:2px 0 0">다시 말하기: <b>${esc(x.retell)}</b></p>`:''}</div>`}).join('');
   const wm=new Map();SS.filter(x=>x.lv!=='이야기').forEach(x=>x.items.forEach(it=>{const a=[...it.seq].filter(c=>c!=='-');const need=!a.length||a[0]!=='O';const o=wm.get(it.t);wm.set(it.t,{...it,need:need||(o&&o.need)})}));
   const st=[...new Set(SS.filter(x=>x.story).map(x=>x.story))];
-  h+=`<div class="sec" style="--s:#ffd166">오늘 연습한 말 (${wm.size}개)</div><p class="cap2">집에서 하루에 한 번씩 소리 내어 말하고 □에 표시해요. 빨간 테두리는 첫 시도에 어려웠던 말이에요.</p>
-  <div class="wl">${[...wm.values()].map(it=>`<div class="${it.need?'need':''}"><span>${pic(it)} ${esc(it.t)}</span><span class="bx">□□□</span></div>`).join('')}</div>${st.length?`<p style="margin:8px 0 0">오늘 읽은 이야기: ${st.map(t=>`「${esc(t)}」`).join(' ')}</p>`:''}`;
-  h+=`<div class="sec" style="--s:#ff8fa3">메모</div><textarea class="memo" data-k="memo" placeholder="관찰 내용, 다음 회기 계획">${esc(m.memo||'')}</textarea>
-  <p class="pfoot">아이의 언어성장에 초록불을 켜다 · 신호등 @slp_signal</p>`;
+  h+=`<div class="hw"><div class="sec" style="--s:#ffd166">오늘 연습한 말 (${wm.size}개)</div><p class="cap2">집에서 하루에 한 번씩 소리 내어 말하고 □에 표시해요. 빨간 테두리는 첫 시도에 어려웠던 말이에요.</p>
+  <div class="wl">${[...wm.values()].map(it=>`<div class="${it.need?'need':''}"><span>${pic(it)} ${esc(it.t)}</span><span class="bx">□□□</span></div>`).join('')}</div>${st.length?`<p style="margin:8px 0 0">오늘 읽은 이야기: ${st.map(t=>`「${esc(t)}」`).join(' ')}</p>`:''}</div>`;
+  h+=`<div class="mm"><div class="sec" style="--s:#ff8fa3">메모</div><textarea class="memo" data-k="memo" placeholder="관찰 내용, 다음 회기 계획">${esc(m.memo||'')}</textarea>
+  <p class="pfoot">아이의 언어성장에 초록불을 켜다 · 신호등 @slp_signal</p></div>`;
   $('paper').innerHTML=h;bindFill();
 }
 function bindFill(){$('paper').querySelectorAll('[data-k]').forEach(el=>el.oninput=()=>{(META[mkey()]=META[mkey()]||{})[el.dataset.k]=el.value;saveLog()})}
