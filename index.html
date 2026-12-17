@@ -194,6 +194,83 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .bl.boom{animation-play-state:paused;transform:scale(1.25);opacity:0;transition:all .25s}
 /* 퍼즐 */
 .pz{width:min(520px,92vw);aspect-ratio:1;display:grid;gap:4px;padding:4px;border:5px solid var(--line);border-radius:24px;background:#fffdf4 center/cover;box-shadow:0 7px 0 var(--line)}
+/* 외계인 말 따라 하기 */
+.space{position:relative;width:min(680px,94vw);height:min(470px,64vh);border:4px solid var(--line);border-radius:28px;background:radial-gradient(circle at 25% 20%,#4a4fa3,#232661 70%);overflow:hidden;box-shadow:0 7px 0 var(--line)}
+.space:before,.space:after{content:"";position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:40px 60px #fff,120px 30px #fff8,210px 90px #fff,300px 40px #fffa,380px 110px #fff,460px 50px #fff8,560px 90px #fff,620px 30px #fffa,80px 200px #fff8,520px 220px #fff,600px 300px #fff8,30px 330px #fffa,250px 250px #fff6}
+.space:after{left:70px;top:20px;animation:twk 2.4s infinite alternate}
+@keyframes twk{to{opacity:.3}}
+.moon{position:absolute;left:50%;bottom:-150px;transform:translateX(-50%);width:420px;height:220px;z-index:0;border-radius:50%;background:#e9e4f5;border:4px solid var(--line)}
+.moon i{position:absolute;border-radius:50%;background:#d3cbe8;border:3px solid #b6abd6}
+.ship{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:min(380px,80%);transition:transform 1.6s cubic-bezier(.5,-.3,.7,1)}
+.ship .dome{width:34%;height:54px;margin:0 auto -8px;border:4px solid var(--line);border-bottom:0;border-radius:60px 60px 0 0;background:linear-gradient(#bfeaff,#8fd0f2)}
+.ship .sb{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px 16px;border:4px solid var(--line);border-radius:60px;background:#d9dee9;box-shadow:inset 0 -8px 0 #b9c0cf}
+.lt{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);background:#8a90a3;transition:.3s}
+.lt.on{background:#ffe066;box-shadow:0 0 12px 4px #ffe06699}
+.ship.go{transform:translate(-50%,-140%) rotate(-6deg)}
+.alien{position:absolute;z-index:2;left:50%;bottom:40px;transform:translateX(-50%);width:150px;height:200px;border:0;background:none;padding:0;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{margin-bottom:10px}}
+.alien .ah{position:absolute;left:10px;top:40px;width:130px;height:110px;border:4px solid var(--line);border-radius:50% 50% 44% 44%/58% 58% 42% 42%;background:#9be38d}
+.alien .ah:before,.alien .ah:after{content:"";position:absolute;top:-44px;width:4px;height:44px;background:var(--line);left:34px;transform:rotate(-18deg)}
+.alien .ah:after{left:88px;transform:rotate(18deg)}
+.alien .an{position:absolute;top:2px;width:22px;height:22px;border-radius:50%;border:4px solid var(--line);background:#ff8fa3;left:22px}
+.alien .an+.an{left:104px;background:#ffd166}
+.alien .ey{position:absolute;left:38px;top:20px;width:52px;height:52px;border-radius:50%;border:4px solid var(--line);background:#fff}
+.alien .ey:after{content:"";position:absolute;left:14px;top:12px;width:20px;height:24px;border-radius:50%;background:var(--line);transition:.2s}
+.alien .mo{position:absolute;left:50px;top:80px;width:28px;height:12px;border:4px solid var(--line);border-top:0;border-radius:0 0 20px 20px;background:#ff8fa3;transition:.15s}
+.alien.talk .mo{height:22px;border-radius:0 0 30px 30px}
+.alien .ab{position:absolute;left:38px;top:146px;width:74px;height:46px;border:4px solid var(--line);border-radius:30px 30px 14px 14px;background:#7fd172}
+.bub{position:absolute;z-index:3;left:57%;top:29%;min-width:110px;padding:10px 18px;border:4px solid var(--line);border-radius:22px;background:#fff;font-size:28px;font-weight:700;opacity:0;transform:scale(.4);transition:.25s;pointer-events:none;white-space:nowrap}
+.bub.on{opacity:1;transform:none}
+/* 몬스터 이름 짓기 */
+.mland{position:relative;width:min(700px,94vw);height:min(480px,64vh);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#cdeeff 0 58%,#a8dc8f 58%);overflow:hidden;box-shadow:0 7px 0 var(--line)}
+.mland .hill{position:absolute;bottom:38%;width:260px;height:120px;border-radius:50% 50% 0 0;background:#bfe6a8;border:4px solid var(--line);border-bottom:0}
+.mrow{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mrow .mini{display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700}
+.mrow .mini .mon{transform:scale(.42);margin:-40px -42px -46px}
+.egg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:120px;height:150px;border:4px solid var(--line);border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:#fffaf0;padding:0;animation:wob 1.6s ease-in-out infinite}
+.egg i{position:absolute;width:24px;height:18px;border-radius:50%;background:var(--ec)}
+@keyframes wob{0%,100%{rotate:0deg}25%{rotate:-7deg}75%{rotate:7deg}}
+.egg.crack{animation:crk .45s}
+@keyframes crk{50%{scale:1.15 .85}}
+.mstage{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0}
+.mon{position:relative;width:150px;height:140px;border:4px solid var(--line);border-radius:48% 52% 42% 42%/60% 60% 40% 40%;background:var(--mc);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.mon .me{position:absolute;top:34px;display:flex;gap:6px;left:50%;transform:translateX(-50%)}
+.mon .me b{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);background:#fff;position:relative}
+.mon .me b:after{content:"";position:absolute;left:9px;top:8px;width:12px;height:14px;border-radius:50%;background:var(--line)}
+.mon .mm{position:absolute;left:50%;top:88px;transform:translateX(-50%);width:40px;height:16px;border:4px solid var(--line);border-top:0;border-radius:0 0 24px 24px;background:#fff}
+.mon .hn{position:absolute;top:-26px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:30px solid var(--line)}
+.mon .hn:after{content:"";position:absolute;left:-10px;top:8px;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:19px solid #fff3c4}
+.mon .ear{position:absolute;top:-14px;width:40px;height:40px;border-radius:50%;border:4px solid var(--line);background:var(--mc);z-index:-1}
+.mon.s1{transform:scale(.72)}.mon.s2{transform:scale(.88)}.mon.s3{transform:scale(1.05)}
+.mon.hop{animation:mhop .5s}
+@keyframes mhop{50%{translate:0 -24px}}
+.ntag{padding:4px 16px;border:3px solid var(--line);border-radius:14px;background:#fff;font-size:24px;font-weight:700}
+.ndots{display:flex;gap:6px}.ndots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--line);background:#fff}.ndots i.on{background:#ffd166}
+/* 소리 다리 건너기 */
+.river{position:relative;width:min(760px,96vw);height:min(400px,56vh);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#cdeeff 0 34%,#7cc6fe 34% 80%,#cdeeff 80%);overflow:hidden;box-shadow:0 7px 0 var(--line)}
+.river .bank{position:absolute;top:24%;bottom:0;width:13%;background:#a8dc8f;border:4px solid var(--line);border-bottom:0}
+.river .bank.l{left:-4px;border-radius:0 30px 0 0}.river .bank.r{right:-4px;border-radius:30px 0 0 0}
+.river .flag{position:absolute;right:3%;top:8%;font-size:40px}
+.river .wave{position:absolute;left:0;right:0;height:10px;border-top:4px dashed #ffffffaa}
+.planks{position:absolute;left:12%;right:12%;top:40%;display:flex;gap:4px}
+.plank{flex:1;height:34px;border:3px dashed #ffffffcc;border-radius:8px;background:transparent;padding:0}
+.plank.set{border:3px solid var(--line);background:#c98d5a;box-shadow:inset 0 -6px 0 #a96f40;animation:pl .35s}
+@keyframes pl{from{translate:0 -40px;opacity:0}}
+.plank.nx{border-color:#ffe066;animation:blink 1s infinite}
+@keyframes blink{50%{background:#ffe06655}}
+.walker{position:absolute;top:calc(40% - 86px);width:74px;height:86px;transition:left .5s;display:flex;align-items:flex-end;justify-content:center}
+.walker img,.walker span{width:74px;font-size:60px;line-height:1;animation:bob 1.6s ease-in-out infinite}
+.walker.hop img,.walker.hop span{animation:mhop .5s}
+.rgo{position:absolute;left:50%;bottom:6%;transform:translateX(-50%)}
+/* 말 꽃밭 */
+.garden{width:min(700px,94vw);display:grid;grid-template-columns:repeat(var(--gc),1fr);gap:12px;padding:20px;border:4px solid var(--line);border-radius:28px;background:#c9e9a8;box-shadow:0 7px 0 var(--line)}
+.plot{position:relative;aspect-ratio:1;border:3px solid var(--line);border-radius:50% 50% 18px 18px/30% 30% 18px 18px;background:#a97a52;box-shadow:inset 0 8px 0 #8b6040;padding:0;overflow:visible}
+.plot .fl{position:absolute;left:50%;bottom:30%;transform:translateX(-50%) scale(0);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1);width:60%;aspect-ratio:1}
+.plot.bloom .fl{transform:translateX(-50%) scale(1)}
+.fl .st{position:absolute;left:46%;top:50%;width:8%;height:70%;background:#4f9a4a;border-radius:4px}
+.fl .pt{position:absolute;width:42%;height:42%;border-radius:50%;border:3px solid var(--line);background:var(--fc)}
+.fl .ct{position:absolute;left:33%;top:13%;width:34%;height:34%;border-radius:50%;border:3px solid var(--line);background:#ffd166;z-index:2}
+.plot.seed:after{content:"";position:absolute;left:44%;top:30%;width:12%;height:14%;border-radius:50%;background:#5a3b22}
 .pc{border:3px solid var(--line);border-radius:12px;background:var(--c);font:34px Jua,sans-serif;color:#3b2f1e;transition:transform .45s,opacity .45s}
 .pc.gone{transform:rotateY(90deg) scale(.6);opacity:0;pointer-events:none}
 /* ===== 새 화면 ===== */
@@ -1443,6 +1520,63 @@ function puzzle(sc){
   sc.onclick=e=>{const b=e.target.closest('.pc:not(.gone)');if(!b||pend)return;tone(600,.08);judge(next(),()=>{b.classList.add('gone');
     const left=shuffle([...sc.querySelectorAll('.pc:not(.gone)')]),rem=Math.max(0,GOAL()-g.got.length);left.slice(0,Math.max(0,left.length-rem)).forEach((x,k)=>later(()=>x.classList.add('gone'),200+k*150))})};
 }
+/* ---------- 무의미: 외계인 말 따라 하기 ---------- */
+function alien(sc){
+  const N=GOAL();let lit=0;
+  sc.innerHTML=`<div class="space"><div class="moon"><i style="left:60px;top:30px;width:40px;height:30px"></i><i style="left:140px;top:70px;width:26px;height:20px"></i></div>
+   <div class="ship"><div class="dome"></div><div class="sb">${Array.from({length:N},()=>'<span class="lt"></span>').join('')}</div></div>
+   <button class="alien" aria-label="외계인"><span class="an"></span><span class="an"></span><span class="ah"><span class="ey"></span><span class="mo"></span></span><span class="ab"></span></button>
+   <div class="bub"></div></div>`;
+  const al=sc.querySelector('.alien'),bub=sc.querySelector('.bub');
+  sc.onclick=e=>{if(!e.target.closest('.alien')||pend)return;const it=next();
+    bub.textContent=it.t;bub.classList.add('on');al.classList.add('talk');say(it.t);tone(520,.1,'square');
+    later(()=>al.classList.remove('talk'),700);
+    later(()=>judge(it,()=>{bub.classList.remove('on');const l=sc.querySelectorAll('.lt')[lit++];if(l)l.classList.add('on');tone(988,.15,'triangle');
+      if(lit>=N)later(()=>sc.querySelector('.ship').classList.add('go'),300)},()=>bub.classList.remove('on')),900)};
+}
+/* ---------- 무의미: 몬스터 이름 짓기 ---------- */
+const MCOL=['#ffb3c1','#a9dcff','#b8e8a0','#ffe08a','#d6c2ff','#ffc39e','#9ee8dc'];
+function monHTML(seed){const c=MCOL[seed%MCOL.length],eyes=1+seed%3,deco=seed%2;
+  return `<div class="mon" style="--mc:${c}">${deco?'<span class="hn" style="left:28px"></span><span class="hn" style="right:28px"></span>':'<span class="ear" style="left:8px"></span><span class="ear" style="right:8px"></span>'}<span class="me">${'<b></b>'.repeat(eyes)}</span><span class="mm"></span></div>`}
+function monster(sc){
+  let cur=null,stage=0,seed=Math.floor(Math.random()*42);const NEED=3;
+  sc.innerHTML=`<div class="mland"><span class="hill" style="left:-40px"></span><span class="hill" style="right:-60px;width:300px"></span><div class="mzone"></div><div class="mrow"></div></div>`;
+  const z=sc.querySelector('.mzone'),row=sc.querySelector('.mrow');
+  const egg=()=>{cur=null;stage=0;seed++;later(()=>hint('알을 톡 눌러 봐요!'),50);const c=MCOL[seed%MCOL.length];
+    z.innerHTML=`<button class="egg" style="--ec:${c}" aria-label="몬스터 알"><i style="left:20px;top:40px"></i><i style="left:70px;top:70px"></i><i style="left:34px;top:100px"></i></button>`;hint('알을 톡 눌러 봐요!')};
+  const show=()=>{z.innerHTML=`<button class="mstage" aria-label="몬스터">${monHTML(seed)}<span class="ntag">${esc(cur.t)}</span><span class="ndots">${Array.from({length:NEED},(_,i)=>`<i class="${i<stage?'on':''}"></i>`).join('')}</span></button>`;
+    z.querySelector('.mon').classList.add('s'+Math.max(1,stage))};
+  const call=()=>{say(cur.t);judge(cur,()=>{stage++;show();const m=z.querySelector('.mon');m.classList.add('hop');tone(660+stage*120,.15,'triangle');
+      if(stage>=NEED){later(()=>{row.insertAdjacentHTML('beforeend',`<span class="mini">${monHTML(seed)}${esc(cur.t)}</span>`);if(g.got.length<GOAL())egg()},700)}
+      else hint(`이름을 한 번 더 불러 줘요! (${stage}/${NEED})`)},
+    ()=>{if(stage>0)row.insertAdjacentHTML('beforeend',`<span class="mini">${monHTML(seed)}${esc(cur.t)}</span>`);egg()})};
+  egg();
+  sc.onclick=e=>{if(pend)return;
+    if(e.target.closest('.egg')){const b=e.target.closest('.egg');b.classList.add('crack');tone(300,.1,'square');
+      later(()=>{cur=next();show();tone(880,.2,'triangle');hint(`몬스터 이름은 "${cur.t}"! 불러 줘요`);later(call,700)},450)}
+    else if(e.target.closest('.mstage')&&cur)call()};
+}
+/* ---------- 구·문장: 소리 다리 건너기 ---------- */
+function bridge(sc){
+  const N=GOAL(),k=kidObj();let n=0;
+  const who=k&&k.av?`<img src="img/ui/kid_${k.av}.webp" alt="">`:'<span>🐰</span>';
+  sc.innerHTML=`<div class="river"><span class="wave" style="top:56%"></span><span class="wave" style="top:68%;left:20%"></span><span class="bank l"></span><span class="bank r"></span><span class="flag">🏁</span>
+    <div class="planks">${Array.from({length:N},(_,i)=>`<button class="plank${i?'':' nx'}" aria-label="다리 판자"></button>`).join('')}</div><div class="walker" style="left:2%">${who}</div></div>`;
+  const ps=[...sc.querySelectorAll('.plank')],w=sc.querySelector('.walker');
+  const move=()=>{const r=sc.querySelector('.planks').getBoundingClientRect(),b=sc.querySelector('.river').getBoundingClientRect();
+    const x=n>=N?b.width*.87:n===0?b.width*.02:(ps[n-1].getBoundingClientRect().left+ps[n-1].offsetWidth/2-b.left-37);w.style.left=x+'px';w.classList.remove('hop');void w.offsetWidth;w.classList.add('hop')};
+  sc.onclick=e=>{const p=e.target.closest('.plank.nx');if(!p||pend)return;
+    judge(next(),()=>{p.classList.remove('nx');p.classList.add('set');n++;tone(523+n*30,.12,'triangle');later(move,250);if(ps[n])ps[n].classList.add('nx');
+      if(n>=N)later(()=>{hint('건넜어요!');tone(1046,.3,'triangle')},700)})};
+}
+/* ---------- 구·문장: 말 꽃밭 ---------- */
+function garden(sc){
+  const N=GOAL(),c=N<=6?3:N<=12?4:5;
+  sc.innerHTML=`<div class="garden" style="--gc:${c}">${Array.from({length:N},(_,i)=>{const fc=COLORS[i%COLORS.length];
+    return `<button class="plot" aria-label="꽃밭"><span class="fl" style="--fc:${fc}"><span class="st"></span><span class="pt" style="left:29%;top:-8%"></span><span class="pt" style="left:-2%;top:16%"></span><span class="pt" style="left:60%;top:16%"></span><span class="pt" style="left:12%;top:44%"></span><span class="pt" style="left:46%;top:44%"></span><span class="ct"></span></span></button>`}).join('')}</div>`;
+  sc.onclick=e=>{const p=e.target.closest('.plot:not(.bloom)');if(!p||pend)return;p.classList.add('seed');tone(440,.08);
+    later(()=>judge(next(),()=>{p.classList.remove('seed');p.classList.add('bloom');tone(784,.18,'triangle')},()=>p.classList.remove('seed')),300)};
+}
 const WGAMES=['board','gacha','claw','fish','tower','shop','wtrain','treasure','mole','balloon','puzzle'];
 Object.assign(GM,{
  gacha:{...GM.gacha,pic:'뽑기',art:'🎰'},fish:{...GM.fish,pic:'낚시'},tower:{...GM.tower,pic:'쌓기'},shop:{...GM.shop,pic:'슈퍼마켓'},
@@ -1454,14 +1588,18 @@ Object.assign(GM,{
  mole:{name:'두더지 잡기',desc:'나온 두더지를 톡 잡아요',art:'🐹',pic:'두더지',c:'#e9dcc7',bag:'잡은 두더지',hint:'두더지를 톡 눌러요!',start:mole,isNew:1},
  balloon:{name:'풍선 터뜨리기',desc:'떠오르는 풍선을 터뜨려요',art:'🎈',pic:'풍선',c:'#fbe0ee',bag:'터뜨린 풍선',hint:'풍선을 눌러 터뜨려요!',start:balloon,isNew:1},
  claw:{name:'인형 뽑기',desc:'집게로 인형을 뽑아요',art:'🧸',ui:'claw_machine',c:'#fde2ec',bag:'뽑은 인형',hint:'집게를 움직이고 잡기를 눌러요!',start:claw,isNew:1},
- puzzle:{name:'그림 퍼즐',desc:'조각을 열면 그림이 보여요',art:'🧩',pic:'퍼즐',c:'#efe3fb',bag:'연 조각',hint:'조각을 눌러요!',start:puzzle,isNew:1}});
+ puzzle:{name:'그림 퍼즐',desc:'조각을 열면 그림이 보여요',art:'🧩',pic:'퍼즐',c:'#efe3fb',bag:'연 조각',hint:'조각을 눌러요!',start:puzzle,isNew:1},
+ alien:{name:'외계인 말 따라 하기',desc:'외계인 말을 따라 하면 우주선에 불이 켜져요',art:'👽',c:'#dcd8f7',bag:'켠 불',hint:'외계인을 톡 눌러 봐요!',start:alien,isNew:1},
+ monster:{name:'몬스터 이름 짓기',desc:'이름을 세 번 불러 주면 몬스터가 자라요',art:'👾',c:'#e1f5d6',bag:'부른 이름',hint:'몬스터 이름을 불러 줘요!',start:monster,isNew:1},
+ bridge:{name:'소리 다리 건너기',desc:'말할 때마다 다리 판자를 놓아요',art:'🌉',c:'#d6ecfb',bag:'놓은 판자',hint:'반짝이는 판자를 눌러요!',start:bridge,isNew:1},
+ garden:{name:'말 꽃밭',desc:'말하면 꽃이 피어요',art:'🌷',c:'#fde2ec',bag:'피운 꽃',hint:'흙을 눌러 씨앗을 심어요!',start:garden,isNew:1}});
 
 const LVS=[{lv:'무의미',k:'x',c:'#efe3fb',d:'#8a6bc9',img:'r206',desc:'1~2음절 무의미 낱말을 따라 말해요.'},
  {lv:'낱말',k:'w',c:'#fde2df',d:'#d9695e',img:'r029',desc:'1~3음절 낱말을 말해요.'},
  {lv:'구',k:'p',c:'#fff0bf',d:'#b9862a',img:'r022',desc:'두 낱말로 된 구를 말해요.'},
  {lv:'문장',k:'n',c:'#e1f2dc',d:'#3f8f55',img:'r083',desc:'짧은 문장을 말해요.'},
  {lv:'이야기',k:'s',c:'#dfe9f7',d:'#4f7fb8',img:'r277',desc:'장면이 이어지는 4컷·6컷 그림 이야기를 말해요.'}];
-const lvGames=L=>L.k==='s'?['book','train']:WGAMES;
+const lvGames=L=>L.k==='s'?['book','train']:L.k==='x'?['alien','monster']:'pn'.includes(L.k)?['bridge','garden',...WGAMES]:WGAMES;
 let curLv=1,PO=null;
 const imgT=(w,e)=>{const id=WIMG[w];return id?`<img src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${esc(e||'⭐')}'))">`:(e||'⭐')};
 function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
