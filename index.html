@@ -216,7 +216,9 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .lt{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);background:#8a90a3;transition:.3s}
 .lt.on{background:#ffe066;box-shadow:0 0 12px 4px #ffe06699}
 .ship.go{transform:translate(-50%,-140%) rotate(-6deg)}
-.alien{position:absolute;z-index:2;left:50%;bottom:40px;transform:translateX(-50%);width:150px;height:200px;border:0;background:none;padding:0;animation:bob 2.2s ease-in-out infinite}
+.alien{position:absolute;z-index:2;left:50%;bottom:30px;transform:translateX(-50%);width:min(170px,34vw);border:0;background:none;padding:0;animation:bob 2.2s ease-in-out infinite}
+.alien img{width:100%;display:block;transition:transform .15s}.alien.talk img{transform:scale(1.08,.94)}
+.ship .ufo{display:block;width:62%;margin:0 auto -14px;position:relative;z-index:1}
 @keyframes bob{50%{margin-bottom:10px}}
 .alien .ah{position:absolute;left:10px;top:40px;width:130px;height:110px;border:4px solid var(--line);border-radius:50% 50% 44% 44%/58% 58% 42% 42%;background:#9be38d}
 .alien .ah:before,.alien .ah:after{content:"";position:absolute;top:-44px;width:4px;height:44px;background:var(--line);left:34px;transform:rotate(-18deg)}
@@ -236,13 +238,13 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .mrow{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .mrow .mini{display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700}
 .mrow .mini .mon{transform:scale(.42);margin:-40px -42px -46px}
-.egg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:120px;height:150px;border:4px solid var(--line);border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:#fffaf0;padding:0;animation:wob 1.6s ease-in-out infinite}
+.egg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:130px;border:0;background:none;padding:0;animation:wob 1.6s ease-in-out infinite}.egg img{width:100%;display:block}
 .egg i{position:absolute;width:24px;height:18px;border-radius:50%;background:var(--ec)}
 @keyframes wob{0%,100%{rotate:0deg}25%{rotate:-7deg}75%{rotate:7deg}}
 .egg.crack{animation:crk .45s}
 @keyframes crk{50%{scale:1.15 .85}}
 .mstage{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0}
-.mon{position:relative;width:150px;height:140px;border:4px solid var(--line);border-radius:48% 52% 42% 42%/60% 60% 40% 40%;background:var(--mc);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.mon{position:relative;width:170px;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.mon img{width:100%;display:block}
 .mon .me{position:absolute;top:34px;display:flex;gap:6px;left:50%;transform:translateX(-50%)}
 .mon .me b{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);background:#fff;position:relative}
 .mon .me b:after{content:"";position:absolute;left:9px;top:8px;width:12px;height:14px;border-radius:50%;background:var(--line)}
@@ -1032,7 +1034,7 @@ const C=s=>s.split('/').map(x=>{const [bg,e,t]=x.split('~');return {bg,e,t}});
 const S_=(title,a,b)=>({title,c4:C(a),c6:C(b)});
 const S6=(title,s,ix)=>{const c6=C(s);return {title,c6,c4:ix.map(i=>c6[i])}};
 const GR=[{"id": "g", "name": "ㄱ·ㄲ·ㅋ", "ph": ["ㄱ", "ㄲ", "ㅋ"], "jong": ["ㄱ"], "jl": "종성 [ㄱ]", "w": "", "p": "", "n": "", "t": []}, {"id": "n", "name": "ㄴ", "ph": ["ㄴ"], "jong": ["ㄴ"], "jl": "종성 [ㄴ]", "w": "", "p": "", "n": "", "t": []}, {"id": "d", "name": "ㄷ·ㄸ·ㅌ", "ph": ["ㄷ", "ㄸ", "ㅌ"], "jong": ["ㄷ"], "jl": "종성 [ㄷ]", "w": "", "p": "", "n": "", "t": []}, {"id": "r", "name": "ㄹ", "ph": ["ㄹ"], "jong": ["ㄹ"], "jl": "종성 [ㄹ]", "w": "", "p": "", "n": "", "t": []}, {"id": "m", "name": "ㅁ", "ph": ["ㅁ"], "jong": ["ㅁ"], "jl": "종성 [ㅁ]", "w": "", "p": "", "n": "", "t": []}, {"id": "b", "name": "ㅂ·ㅃ·ㅍ", "ph": ["ㅂ", "ㅃ", "ㅍ"], "jong": ["ㅂ"], "jl": "종성 [ㅂ]", "w": "", "p": "", "n": "", "t": []}, {"id": "s", "name": "ㅅ·ㅆ", "ph": ["ㅅ", "ㅆ"], "jong": [], "jl": "", "pos": ["어두", "어중"], "w": "", "p": "", "n": "", "t": []}, {"id": "j", "name": "ㅈ·ㅉ·ㅊ", "ph": ["ㅈ", "ㅉ", "ㅊ"], "jong": [], "jl": "", "pos": ["어두", "어중"], "w": "집|🏠,줄|🪢,종|🔔,잼|🫙,죽|🥣,주스|🧃,지도|🗺️,장갑|🧤,조개|🐚,장미|🌹,지갑|👛,자동차|🚗,자전거|🚲,주사위|🎲,젓가락|🥢,지렁이|🪱,주전자|🫖,가지|🍆,바지|👖,모자|🧢,피자|🍕,의자|🪑,사자|🦁,과자|🍪,돼지|🐷,감자|🥔,반지|💍,강아지|🐶,송아지|🐮,무지개|🌈,오징어|🦑,아저씨|👨,짝|👏,쪽|😘,찌개|🍲,쪽지|📝,짝꿍|👫,짹짹|🐦,짜장면|🍜,찐만두|🥟,짝짜꿍|👐,버찌|🍒,팔찌|📿,날짜|📅,왼쪽|⬅️,깜짝|😲,오른쪽|➡️,반짝이|✨,책|📖,춤|💃,초|🕯️,차|🚙,칠|7️⃣,치즈|🧀,칫솔|🪥,침대|🛏️,치킨|🍗,창문|🪟,축구|⚽,초콜릿|🍫,칠면조|🦃,청바지|👖,초록색|🟩,기차|🚂,고추|🌶️,배추|🥬,망치|🔨,경찰|👮,기침|🤧,소방차|🚒,우체통|📮,구급차|🚑,경찰차|🚓,꽃|🌸,낮|☀️,빛|💡,낮잠|😴,젖병|🍼,돛단배|⛵,숯불|🔥,쪽파|🧅,쭈꾸미|🐙,짬뽕|🍜,찐감자|🥔,쪽배|🛶,찍찍|🐭,쭉쭉|🙆,쩝쩝|😋,짝짝|👏,소쩍새|🦉,반쪽|🍎,단짝|👭,팔짱|🙅,펄쩍|🐸,훌쩍|😢,치마|👗,침팬지|🐒,체리|🍒,김치|🥬,상추|🥬,까치|🐦,갈치|🐟,꽁치|🐟,꽃집|💐,꽃다발|💐,꽃삽|🌷,숯|⚫,윷|🎲,돛|⛵,닻|⚓,꽃신|👡,꽃가루|🌼,꽃무늬|🌸,꽃나무|🌳,꽃마차|🐴,젖니|🦷,윷판|🎲,돛배|⛵,찾기|🔍,늦잠|😴,장미꽃|🌹,들꽃|🌼,불꽃|🎆,벚꽃|🌸,눈꽃|❄️,국화꽃|🌼,달빛|🌙,별빛|✨,불빛|💡,한낮|☀️,덫|🪤,연꽃|🪷,쫄면|🍜,깜짝상자|🎁,꽃밭|🌷,꽃잎|🌸,젖소|🐄,윷놀이|🎲", "p": "", "n": "", "t": []}, {"id": "ng", "name": "ㅇ", "ph": [], "jong": ["ㅇ"], "jl": "종성 [ㅇ]", "pos": ["어중종성", "어말종성"], "w": "", "p": "", "n": "", "t": []}, {"id": "h", "name": "ㅎ", "ph": ["ㅎ"], "jong": [], "jl": "", "pos": ["어두", "어중"], "w": "", "p": "", "n": "", "t": []}];
-GR.forEach(G=>G.t.forEach((s,i)=>{s.id=G.id+(i+1);s.c6.forEach((c,k)=>{c.pi=k;c.sid=s.id});s.c4.forEach((c,k)=>{if(c.pi===undefined)c.pi=[0,2,4,5][k];c.sid=s.id})}));
+GR.forEach(G=>G.t.forEach((s,i)=>{s.id=G.id+(i+1);s.c6.forEach((c,k)=>{c.pi=k;c.sid=s.id});s.c4.forEach((c,k)=>{if(c.pi===undefined){const m=s.c6.findIndex(x=>x.t===c.t);c.pi=m>=0?m:[0,2,4,5][k]}c.sid=s.id})}));
 const IMG={};GR.forEach(G=>G.t.forEach(s=>{const im=new Image();im.onload=()=>{IMG[s.id]=1};im.src=`img/stories/${s.id}_1.jpg`}));
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -1597,8 +1599,8 @@ function puzzle(sc){
 function alien(sc){
   const N=GOAL();let lit=0;
   sc.innerHTML=`<div class="space"><div class="moon"><i style="left:60px;top:30px;width:40px;height:30px"></i><i style="left:140px;top:70px;width:26px;height:20px"></i></div>
-   <div class="ship"><div class="dome"></div><div class="sb">${Array.from({length:N},()=>'<span class="lt"></span>').join('')}</div></div>
-   <button class="alien" aria-label="외계인"><span class="an"></span><span class="an"></span><span class="ah"><span class="ey"></span><span class="mo"></span></span><span class="ab"></span></button>
+   <div class="ship"><img class="ufo" src="img/ui/ufo.webp" alt=""><div class="sb">${Array.from({length:N},()=>'<span class="lt"></span>').join('')}</div></div>
+   <button class="alien" aria-label="외계인"><img src="img/ui/alien.webp" alt=""></button>
    <div class="bub"></div></div>`;
   const al=sc.querySelector('.alien'),bub=sc.querySelector('.bub');
   sc.onclick=e=>{if(!e.target.closest('.alien')||pend)return;const it=next();
@@ -1609,14 +1611,13 @@ function alien(sc){
 }
 /* ---------- 무의미: 몬스터 이름 짓기 ---------- */
 const MCOL=['#ffb3c1','#a9dcff','#b8e8a0','#ffe08a','#d6c2ff','#ffc39e','#9ee8dc'];
-function monHTML(seed){const c=MCOL[seed%MCOL.length],eyes=1+seed%3,deco=seed%2;
-  return `<div class="mon" style="--mc:${c}">${deco?'<span class="hn" style="left:28px"></span><span class="hn" style="right:28px"></span>':'<span class="ear" style="left:8px"></span><span class="ear" style="right:8px"></span>'}<span class="me">${'<b></b>'.repeat(eyes)}</span><span class="mm"></span></div>`}
+function monHTML(seed){const hue=[0,140,250,300,60,200,100][seed%7];return `<div class="mon"><img src="img/ui/monster.webp" alt="" style="filter:hue-rotate(${hue}deg)"></div>`}
 function monster(sc){
   let cur=null,stage=0,seed=Math.floor(Math.random()*42);const NEED=3;
   sc.innerHTML=`<div class="mland"><span class="hill" style="left:-40px"></span><span class="hill" style="right:-60px;width:300px"></span><div class="mzone"></div><div class="mrow"></div></div>`;
   const z=sc.querySelector('.mzone'),row=sc.querySelector('.mrow');
   const egg=()=>{cur=null;stage=0;seed++;later(()=>hint('알을 톡 눌러 봐요!'),50);const c=MCOL[seed%MCOL.length];
-    z.innerHTML=`<button class="egg" style="--ec:${c}" aria-label="몬스터 알"><i style="left:20px;top:40px"></i><i style="left:70px;top:70px"></i><i style="left:34px;top:100px"></i></button>`;hint('알을 톡 눌러 봐요!')};
+    z.innerHTML=`<button class="egg" aria-label="몬스터 알"><img src="img/ui/egg.webp" alt=""></button>`;hint('알을 톡 눌러 봐요!')};
   const show=()=>{z.innerHTML=`<button class="mstage" aria-label="몬스터">${monHTML(seed)}<span class="ntag">${esc(cur.t)}</span><span class="ndots">${Array.from({length:NEED},(_,i)=>`<i class="${i<stage?'on':''}"></i>`).join('')}</span></button>`;
     z.querySelector('.mon').classList.add('s'+Math.max(1,stage))};
   const call=()=>{sayX(cur.t);judge(cur,()=>{stage++;show();const m=z.querySelector('.mon');m.classList.add('hop');tone(660+stage*120,.15,'triangle');
@@ -1682,8 +1683,8 @@ Object.assign(GM,{
  balloon:{name:'풍선 터뜨리기',desc:'떠오르는 풍선을 터뜨려요',art:'🎈',pic:'풍선',c:'#fbe0ee',bag:'터뜨린 풍선',hint:'풍선을 눌러 터뜨려요!',start:balloon,isNew:1},
  claw:{name:'인형 뽑기',desc:'집게로 인형을 뽑아요',art:'🧸',ui:'claw_machine',c:'#fde2ec',bag:'뽑은 인형',hint:'집게를 움직이고 잡기를 눌러요!',start:claw,isNew:1},
  puzzle:{name:'그림 퍼즐',desc:'조각을 열면 그림이 보여요',art:'🧩',pic:'퍼즐',c:'#efe3fb',bag:'연 조각',hint:'조각을 눌러요!',start:puzzle,isNew:1},
- alien:{name:'외계인 말 따라 하기',desc:'외계인 말을 따라 하면 우주선에 불이 켜져요',art:'👽',c:'#dcd8f7',bag:'켠 불',hint:'외계인을 톡 눌러 봐요!',start:alien,isNew:1},
- monster:{name:'몬스터 이름 짓기',desc:'이름을 세 번 불러 주면 몬스터가 자라요',art:'👾',c:'#e1f5d6',bag:'부른 이름',hint:'몬스터 이름을 불러 줘요!',start:monster,isNew:1},
+ alien:{name:'외계인 말 따라 하기',desc:'외계인 말을 따라 하면 우주선에 불이 켜져요',art:'👽',ui:'alien',c:'#dcd8f7',bag:'켠 불',hint:'외계인을 톡 눌러 봐요!',start:alien,isNew:1},
+ monster:{name:'몬스터 이름 짓기',desc:'이름을 세 번 불러 주면 몬스터가 자라요',art:'👾',ui:'monster',c:'#e1f5d6',bag:'부른 이름',hint:'몬스터 이름을 불러 줘요!',start:monster,isNew:1},
  bridge:{name:'소리 다리 건너기',desc:'말할 때마다 다리 판자를 놓아요',art:'🌉',ui:'bridge',c:'#d6ecfb',bag:'놓은 판자',hint:'반짝이는 판자를 눌러요!',start:bridge,isNew:1},
  garden:{name:'말 꽃밭',desc:'말하면 꽃이 피어요',art:'🌷',ui:'garden',c:'#fde2ec',bag:'피운 꽃',hint:'흙을 눌러 씨앗을 심어요!',start:garden,isNew:1},
  rocket:{name:'로켓 발사',desc:'문장을 말하면 연료가 차고, 다 차면 발사!',art:'🚀',pic:'로켓',c:'#dfe9f7',bag:'넣은 연료',hint:'연료 넣기를 눌러요!',start:rocket,isNew:1},
