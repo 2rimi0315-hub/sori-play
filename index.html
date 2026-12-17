@@ -862,7 +862,7 @@ footer::before{display:none}
     <h3>효과음</h3>
     <div class="seg" id="sSnd"></div>
     <h3>무의미 낱말 목소리</h3>
-    <p class="msg">녹음해 둔 선생님 목소리로 들려줘요. 녹음이 없는 소리는 기계 음성으로 나와요.</p>
+    <p class="msg">녹음해 둔 선생님 목소리로 들려줘요.</p>
     <div class="seg" id="sVox"></div>
     <h3>오류 유형 기록</h3>
     <p class="msg">켜면 놀이가 끝난 뒤 결과 화면에서, 틀린(X) 말에 대치·생략·왜곡·첨가를 적을 수 있어요. 기록지에도 같이 나와요.</p>
@@ -1092,10 +1092,12 @@ for(const k in ALL){const m=new Map();ALL[k].forEach(x=>m.set(x.t,x));ALL[k]=[..
 const CHO_I=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],JUNG_I=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'],JONG_I=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const syl=(c,v,j)=>String.fromCharCode(0xAC00+(CHO_I.indexOf(c)*21+JUNG_I.indexOf(v))*28+JONG_I.indexOf(j||''));
 const NV=['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ','ㅐ'],NSAFE={'ㄱ':'ㅂ','ㄷ':'ㄱ','ㅂ':'ㄱ','ㄴ':'ㅁ','ㄹ':'ㅁ','ㅁ':'ㄴ','ㅇ':'ㅁ'};
+const AVS=new Set("가거고구그기까꺼꼬꾸끄끼나너노놈누느니다대더도두드디따떠또뚜뜨띠라래로루르리마만말매머먹먼모무묵문물므미믿바버보부브비빠뻐뽀뿌쁘삐사서소수스시싸써쏘쑤쓰씨아알애어언얼오옹우울움으윽은읃을음읍응이일입잉자재저조주즈지짜쩌쪼쭈쯔찌차채처초추츠치카캐커코쿠크키타태터토투트티파패퍼포푸프피하해허호후흐히".split(''));
 ALL.x=[];{const real=new Set([...ALL.w.map(x=>x.t),'고모','이미','아마','어머','애매','이리','이사','아파','아차','아하','아가','우주','이모','조모','아니','어서','이비','부부','무무','노모','모모','마마','하마','기미','구두','더더','두부','아빠','오빠','이마','미미','나무']);
 GR.forEach(G=>{const used=[...G.ph,...G.jong],F=used.includes('ㅁ')?'ㄴ':'ㅁ',P=gpos(G),add=(t,p)=>{if(!real.has(t)&&!ALL.x.some(x=>x.t===t&&x.g===G.id))ALL.x.push({t,e:'🗣️',g:G.id,nw:p})};
   G.ph.forEach(c=>NV.forEach(v=>{if(P.includes('어두')){add(syl(c,v),'어두');add(syl(c,v)+syl(F,v),'어두')}if(P.includes('어중'))add(syl('ㅇ',v)+syl(c,v),'어중')}));
   G.jong.forEach(j=>NV.forEach(v=>{if(P.includes('어말종성')){add(syl('ㅇ',v,j),'어말종성');add(syl(F,v)+syl(F,v,j),'어말종성')}if(P.includes('어중종성'))add(syl('ㅇ',v,j)+syl(NSAFE[j]===F&&j!=='ㄴ'?'ㅂ':NSAFE[j],'ㅏ'),'어중종성')}))});}
+ALL.x=ALL.x.filter(x=>[...x.t].every(c=>AVS.has(c)));
 const full=id=>{const G=grp(id);return {g:id,ph:[...G.ph],pos:gpos(G)}};
 let S={syl:'전체',goal:10,snd:true,cuts:4,R:{g:'j',ph:['ㅈ','ㅉ','ㅊ'],pos:['어두','어중']}};
 let custom=[];
@@ -1124,10 +1126,9 @@ let ac=null;
 function tone(f,d,type){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const cheer=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle'),i*90));
 const boo=()=>tone(330,.18,'triangle');
-const AVS=new Set("가거고구그기까꺼꼬꾸끄끼나너노놈누느니다대더도두드디따떠또뚜뜨띠라래로루르리마만말매머먹먼모무묵문물므미믿바버보부브비빠뻐뽀뿌쁘삐사서소수스시싸써쏘쑤쓰씨아알애어언얼오옹우울움으윽은읃을음읍응이일입잉자재저조주즈지짜쩌쪼쭈쯔찌차채처초추츠치카캐커코쿠크키타태터토투트티파패퍼포푸프피하해허호후흐히".split(''));
-const VOX=[['f1','여자 선생님'],['f2','여자 선생님2'],['m1','남자 선생님'],['tts','기계 음성']];
+const VOX=[['f1','여자 선생님'],['f2','여자 선생님2'],['m1','남자 선생님']];
 let vq=[];function stopVox(){vq.forEach(a=>{try{a.pause()}catch(e){}});vq=[]}
-function sayX(t){const v=S.vox||'f1';if(v==='tts'||![...t].every(c=>AVS.has(c))){say(t);return}
+function sayX(t){const v=(S.vox&&S.vox!=='tts')?S.vox:'f1';if(![...t].every(c=>AVS.has(c))){say(t);return}
   stopVox();try{speechSynthesis.cancel()}catch(e){}const L=[...t].map(c=>{const a=new Audio(`audio/v/${v}/${c}.mp3`);a.preload='auto';return a});vq=L;
   L.forEach((a,i)=>{if(i<L.length-1)a.onended=()=>{if(vq===L)setTimeout(()=>{if(vq===L)L[i+1].play().catch(()=>{})},40)}});
   L[0].onerror=()=>{if(vq===L)say(t)};L[0].play().catch(()=>say(t))}
@@ -1366,7 +1367,7 @@ function detectAny(t){const r=[];GR.forEach(G=>{G.ph.forEach(p=>['어두','어�
 function renderSet(){
   seg('sGoal',[[5,'5개'],[8,'8개'],[10,'10개'],[15,'15개']],v=>S.goal===+v,v=>S.goal=+v);
   seg('sSnd',[['on','켜기'],['off','끄기']],v=>S.snd===(v==='on'),v=>S.snd=v==='on');
-  seg('sVox',VOX,v=>(S.vox||'f1')===v,v=>{S.vox=v;if(v!=='tts')setTimeout(()=>sayX('자'),50)});
+  seg('sVox',VOX,v=>((S.vox&&S.vox!=='tts')?S.vox:'f1')===v,v=>{S.vox=v;setTimeout(()=>sayX('자'),50)});
   seg('sErr',[['off','끄기'],['on','켜기']],v=>!!S.err===(v==='on'),v=>S.err=v==='on');
   $('preview').innerHTML=custom.map(x=>`<span class="chip">${pic(x)} ${esc(x.t)}<button data-d="${esc(x.t)}" aria-label="${esc(x.t)} 지우기">✕</button></span>`).join('');
   $('preview').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{custom=custom.filter(x=>x.t!==b.dataset.d);save();renderSet()});
