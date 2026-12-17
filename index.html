@@ -61,12 +61,13 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .acts3 button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
 .a-x,#againBtn.a-x{background:#fde2df!important}.a-c{background:#fff0bf}.a-o{background:#bfe8c8;font-size:22px!important}
 #pop .card{max-height:calc(100dvh - 16px);overflow-y:auto}
-.errs{margin-top:12px;background:#fff0ee;border:3px dashed #e0806f;border-radius:18px;padding:8px 10px}
-.errs p{margin:2px 0 6px;font-size:15px}.errs p small{color:#999}
-.errs button{border:3px solid var(--line);border-radius:14px;background:#fffdf4;padding:4px 12px;font-size:17px;min-height:42px;margin:2px}
-.errs button.on{background:#ffd166}.errs .eno{font-size:14px;color:#777;border-style:dashed}
-.etg{display:flex;align-items:center;gap:6px;margin-bottom:4px}.etg span{font-size:14px;color:#777}.etg>div{display:flex;gap:2px}.etg[hidden]{display:none}
-.esub>div{display:flex;flex-wrap:wrap;gap:2px}.esub #eTo button{min-width:42px;padding:4px 6px}
+.rerr{padding:2px 0 8px 36px;border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.rerr button{border:2px solid var(--line);border-radius:12px;background:#fffdf4;padding:2px 9px;font-size:15px;min-height:34px;margin:2px}
+.rerr button[data-et]{border-style:dashed;color:#9a4a3c}.rerr button.on{background:#ffd166;border-style:solid}
+.rerr .tag{background:#ffe3df;color:#c0392b;border-color:#e0806f}
+.rerr .esub{margin-top:4px;padding:6px;border:2px dashed #e0806f;border-radius:12px;background:#fff6f4}
+.rerr .etg{display:flex;align-items:center;gap:2px;margin-bottom:2px}.rerr .etg span{font-size:14px;color:#777}
+.rerr .eto button{min-width:38px;padding:2px 4px}
 .ek{color:#c0392b;font-size:12px}
 .cues{margin-top:12px;background:#fff8dc;border:3px dashed #d9b44a;border-radius:18px;padding:8px 10px}
 .cues p{margin:0 0 6px;font:16px Jua,sans-serif}
@@ -820,10 +821,6 @@ footer::before{display:none}
       <button id="okBtn" class="a-o"><span>✓</span>정반응</button>
     </div>
     <div class="cues" id="cues" hidden><p>어떤 단서를 주고 말했나요?</p><div><button data-c="모방">따라 말하기</button><button data-c="음소">음소 단서</button><button data-c="시각">시각·촉각 단서</button></div></div>
-    <div class="errs" id="errs" hidden><p>오반응으로 기록했어요. 어떤 오류였나요? <small>(안 골라도 돼요)</small></p>
-      <div class="etg" id="etgRow"><span>목표음</span><div id="eTgt"></div></div>
-      <div class="etypes"><button data-et="대치">대치</button><button data-et="생략">생략</button><button data-et="왜곡">왜곡</button><button data-et="첨가">첨가</button><button data-et="" class="eno">유형 안 적기</button></div>
-      <div class="esub" id="esub" hidden><p>무슨 소리로 바뀌었나요?</p><div id="eTo"></div></div></div>
     <div class="cfoot"><button class="skip" id="skipBtn">넘어가기 ›</button><span class="tally" id="tally"></span></div>
   </div>
 </div>
@@ -835,6 +832,9 @@ footer::before{display:none}
     <div class="seg" id="sGoal"></div>
     <h3>효과음</h3>
     <div class="seg" id="sSnd"></div>
+    <h3>오류 유형 기록</h3>
+    <p class="msg">켜면 놀이가 끝난 뒤 결과 화면에서, 틀린(X) 말에 대치·생략·왜곡·첨가를 적을 수 있어요. 기록지에도 같이 나와요.</p>
+    <div class="seg" id="sErr"></div>
     <h3>단어 더하기</h3>
     <div class="row">
       <input id="nw" placeholder="단어 (예: 조각)" maxlength="12">
@@ -1110,7 +1110,7 @@ function slots(){
 }
 function judge(item,onOk,onSkip){
   pend={item,onOk,onSkip};
-  $('emo').innerHTML=pic(item);$('word').innerHTML=hl(item.t);$('cues').hidden=true;$('errs').hidden=true;
+  $('emo').innerHTML=pic(item);$('word').innerHTML=hl(item.t);$('cues').hidden=true;
   const st=g.def.k==='s';$('cLab').textContent=`${st?grp(R.g).name:tLab(R)} · ${g.def.lv}`;const tot=st?(g.story?g.story.l.length:1):GOAL(),dn=st?0:g.got.length;$('cNum').textContent=st?'':`${dn+1} / ${tot}`;$('cBar').style.width=st?'0':`${Math.round(dn/tot*100)}%`;$('cBar').parentElement.style.visibility=st?'hidden':'';tally();
   $('pop').classList.add('on');const c=$('card');c.classList.remove('in','wig');void c.offsetWidth;c.classList.add('in');tone(780,.2,'triangle');
 }
@@ -1118,20 +1118,10 @@ function okWith(v,cue){if(!pend)return;const p=pend;pend=null;rec(p.item,v,cue);
   if(p.onOk)p.onOk(p.item);
   if(g.got.length>=GOAL()){hint('와! 다 모았어요!');later(finish,900)}else hint(g.def.hint)}
 $('okBtn').onclick=()=>okWith(true);
-$('cueBtn').onclick=()=>{if(pend){$('errs').hidden=true;$('cues').hidden=!$('cues').hidden}};
+$('cueBtn').onclick=()=>{if(pend)$('cues').hidden=!$('cues').hidden};
 $('cues').onclick=e=>{const b=e.target.closest('[data-c]');if(b)okWith('C',b.dataset.c)};
-const CONS=['ㄱ','ㄲ','ㅋ','ㄷ','ㄸ','ㅌ','ㅂ','ㅃ','ㅍ','ㅅ','ㅆ','ㅈ','ㅉ','ㅊ','ㄴ','ㅁ','ㅇ','ㄹ','ㅎ'];let eTg='';
-function errDone(lab){if(!pend)return;if(lab){const st=g.stats[pend.item.t];if(st){(st.er=st.er||[]).push(lab);logSession()}}$('errs').hidden=true}
-$('againBtn').onclick=()=>{if(!pend)return;$('cues').hidden=true;rec(pend.item,false);boo();wiggle($('card'));const E=$('errs');
-  E.hidden=false;$('esub').hidden=true;E.querySelectorAll('.etypes button').forEach(b=>b.classList.remove('on'));
-  const T=(R.ph&&R.ph.length?R.ph:[]).filter(x=>CONS.includes(x));eTg=T.includes(eTg)?eTg:(T[0]||'');
-  $('eTgt').innerHTML=T.map(x=>`<button data-tg="${x}" class="${x===eTg?'on':''}">${x}</button>`).join('');$('etgRow').hidden=T.length<2;
-  $('eTo').innerHTML=CONS.map(x=>`<button data-to="${x}">${x}</button>`).join('')+'<button data-to="모음">모음</button>';later(()=>E.scrollIntoView({block:'nearest',behavior:'smooth'}),50)};
-$('errs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.tg){eTg=b.dataset.tg;$('eTgt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
-  if(b.dataset.to){errDone(`대치 ${eTg?eTg+'→':'→'}${b.dataset.to}`);return}
-  if('et' in b.dataset){const t=b.dataset.et;if(t==='대치'){b.classList.add('on');$('esub').hidden=false;later(()=>$('esub').scrollIntoView({block:'nearest',behavior:'smooth'}),50);return}
-    errDone(t?(t!=='첨가'&&eTg&&(R.ph||[]).length>1?`${t} ${eTg}`:t):'')}};
+const CONS=['ㄱ','ㄲ','ㅋ','ㄷ','ㄸ','ㅌ','ㅂ','ㅃ','ㅍ','ㅅ','ㅆ','ㅈ','ㅉ','ㅊ','ㄴ','ㅁ','ㅇ','ㄹ','ㅎ'];
+$('againBtn').onclick=()=>{if(!pend)return;$('cues').hidden=true;rec(pend.item,false);boo();wiggle($('card'))};
 $('skipBtn').onclick=()=>{if(!pend)return;const p=pend;pend=null;rec(p.item,null);$('pop').classList.remove('on');if(p.onSkip)p.onSkip(p.item);hint(g.def.hint)};
 $('sayBtn').onclick=()=>{if(pend)say(pend.item.t)};
 
@@ -1299,13 +1289,26 @@ function finish(){
   if(!g)return;stop();logSession();const m=summary(),full=g.def.k!=='s'&&g.got.length>=GOAL();
   $('resTitle').textContent=g.def.k!=='s'&&g.got.length?`${g.got.length}개 모았어요!${full?' 🎉':''}`:g.def.k==='s'?(g.story?`「${g.story.title}」 끝!`:'이야기 끝!'):full?'다 모았어요!':`${g.got.length}개 모았어요!`;
   $('stats').innerHTML=`<div class="stat">첫 시도 정확<b>${m.F} / ${m.tried.length}</b></div><div class="stat">전체 정반응<b>${m.pct}%</b>${m.O}/${m.N}회</div><div class="stat">단서 후 정반응<b>${m.C}</b>회</div>`+(g.retell?`<div class="stat">다시 말하기<b style="font-size:22px">${esc(g.retell)}</b></div>`:'');
-  $('rlist').innerHTML=m.L.map(s=>`<div class="rl"><span class="e">${pic(s)}</span><span class="w">${esc(s.t)}</span><span class="r">${rtext(s)}</span></div>`).join('')||'<p class="note">아직 기록이 없어요.</p>';
+  $('rlist').innerHTML=m.L.map(s=>`<div class="rl"><span class="e">${pic(s)}</span><span class="w">${esc(s.t)}</span><span class="r">${rtext(s)}</span></div>${S.err&&s.seq.includes('X')?errEd(s):''}`).join('')||'<p class="note">아직 기록이 없어요.</p>';
   $('moreBtn').hidden=g.def.k==='s';$('moreBtn').textContent=`이어서 ${S.goal}개 더 하기`;
   const td=ymd(new Date()),prev=LOG.filter(x=>x!==g.ref&&x.d===td&&x.game===g.def.name&&(x.kid||'')===(KID||'')).flatMap(x=>x.items),seen=new Set(m.L.map(s=>s.t)),old=[];prev.forEach(it=>{if(!seen.has(it.t)){seen.add(it.t);old.push(it)}});
   if(old.length)$('rlist').insertAdjacentHTML('beforeend',`<p class="todayh">오늘 앞에서 한 ${esc(g.def.name)} (${old.length}개)</p><div class="todayl">${old.map(it=>`<span>${pic(it)} ${esc(it.t)}</span>`).join('')}</div>`);
   $('copyMsg').textContent='';$('res').classList.add('on');
   if(full||g.retell==='혼자 다시 말함'){const c=$('conf');c.innerHTML=Array.from({length:46},()=>`<i style="left:${Math.random()*100}%;background:${pick(COLORS)};animation-duration:${(1.6+Math.random()*1.6).toFixed(2)}s;animation-delay:${(Math.random()*.6).toFixed(2)}s"></i>`).join('');setTimeout(()=>c.innerHTML='',3800)}
 }
+
+const tgIn=t=>{const ph=(R.ph||[]).filter(x=>CONS.includes(x)),f=new Set();for(const ch of t){const c=ch.charCodeAt(0)-0xAC00;if(c>=0&&c<11172){const o=CHO[Math.floor(c/588)];if(ph.includes(o))f.add(o)}}return [...(f.size?f:new Set(ph))]};
+function errEd(s){const tg=tgIn(s.t),cur=(s.er||[]).filter(Boolean);
+  return `<div class="rerr" data-t="${esc(s.t)}"><div class="et">${cur.map((x,i)=>`<button class="tag" data-rm="${i}">${esc(x)} ✕</button>`).join('')}${['대치','생략','왜곡','첨가'].map(t=>`<button data-et="${t}">+${t}</button>`).join('')}</div>
+   <div class="esub" hidden>${tg.length>1?`<div class="etg">${tg.map((x,i)=>`<button data-tg="${x}" class="${i?'':'on'}">${x}</button>`).join('')}<span>을/를</span></div>`:''}<div class="eto">${CONS.map(x=>`<button data-to="${x}">${x}</button>`).join('')}<button data-to="모음">모음</button></div></div></div>`}
+$('rlist').onclick=e=>{const b=e.target.closest('button'),box=e.target.closest('.rerr');if(!b||!box||!g)return;const st=g.stats[box.dataset.t];if(!st)return;
+  const redo=()=>{box.outerHTML=errEd(st);const row=[...$('rlist').querySelectorAll('.rl')].find(r=>r.querySelector('.w').textContent===st.t);if(row)row.querySelector('.r').innerHTML=rtext(st);logSession()};
+  const er=st.er=(st.er||[]).filter(Boolean),tg=()=>{const o=box.querySelector('.etg .on');return o?o.dataset.tg:(tgIn(st.t)[0]||'')};
+  if(b.dataset.rm!==undefined){er.splice(+b.dataset.rm,1);redo();return}
+  if(b.dataset.tg){box.querySelectorAll('.etg button').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(b.dataset.to){er.push(`대치 ${tg()}→${b.dataset.to}`);redo();return}
+  if(b.dataset.et){if(b.dataset.et==='대치'){const sb=box.querySelector('.esub');sb.hidden=!sb.hidden;b.classList.toggle('on',!sb.hidden);return}
+    const t=tgIn(st.t);er.push(b.dataset.et==='첨가'||!t.length?b.dataset.et:`${b.dataset.et} ${t.length>1?tg():t[0]}`);redo()}};
 $('endBtn').onclick=finish;
 $('copyBtn').onclick=()=>{
   const m=summary(),d=new Date();
@@ -1324,6 +1327,7 @@ function detectAny(t){const r=[];GR.forEach(G=>{G.ph.forEach(p=>['어두','어�
 function renderSet(){
   seg('sGoal',[[5,'5개'],[8,'8개'],[10,'10개'],[15,'15개']],v=>S.goal===+v,v=>S.goal=+v);
   seg('sSnd',[['on','켜기'],['off','끄기']],v=>S.snd===(v==='on'),v=>S.snd=v==='on');
+  seg('sErr',[['off','끄기'],['on','켜기']],v=>!!S.err===(v==='on'),v=>S.err=v==='on');
   $('preview').innerHTML=custom.map(x=>`<span class="chip">${pic(x)} ${esc(x.t)}<button data-d="${esc(x.t)}" aria-label="${esc(x.t)} 지우기">✕</button></span>`).join('');
   $('preview').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{custom=custom.filter(x=>x.t!==b.dataset.d);save();renderSet()});
 }
