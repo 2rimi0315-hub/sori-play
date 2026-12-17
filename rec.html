@@ -48,6 +48,8 @@ button:disabled{opacity:.4}
   <div class="row"><b>누구 목소리인가요?</b>
     <button data-v="f1">여자 선생님</button><button data-v="f2">여자 선생님2</button><button data-v="m1">남자 선생님</button>
   </div>
+  <div class="row" style="margin-top:8px"><span class="tip" style="margin:0">누구였는지 헷갈리면 들어 보세요 →</span>
+    <button data-hear="f1">🔊 여자 선생님</button><button data-hear="f2">🔊 여자 선생님2</button><button data-hear="m1">🔊 남자 선생님</button></div>
   <p class="tip">한글 소리 여행 녹음 때와 같은 사람이 같은 칸을 골라 주세요. 조용한 곳에서, 마이크와 한 뼘 거리로, 평소 속도로 또박또박 한 번만 말해요.</p>
 </div>
 
@@ -141,6 +143,7 @@ $('save').onclick=async()=>{
   const d=new Date();a.download=`신호등_음절녹음_${d.getMonth()+1}월${d.getDate()}일.zip`;a.click();
   $('stat').textContent=`${keys.length}개 파일을 zip으로 저장했어요.`;
 };
+document.querySelectorAll('[data-hear]').forEach(b=>b.onclick=()=>{const L=['자','주','지'].map(c=>new Audio(`audio/v/${b.dataset.hear}/${c}.mp3`));L.forEach((a,i)=>{if(L[i+1])a.onended=()=>setTimeout(()=>L[i+1].play(),150)});L[0].play()});
 refresh();
 </script>
 </body>
