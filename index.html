@@ -255,6 +255,35 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 @keyframes mhop{50%{translate:0 -24px}}
 .ntag{padding:4px 16px;border:3px solid var(--line);border-radius:14px;background:#fff;font-size:24px;font-weight:700}
 .ndots{display:flex;gap:6px}.ndots i{width:16px;height:16px;border-radius:50%;border:3px solid var(--line);background:#fff}.ndots i.on{background:#ffd166}
+/* 로켓 발사 */
+.launch{position:relative;width:min(700px,94vw);height:min(470px,64vh);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#bfe6ff,#e8f6ff 70%,#cfe9b8 70%);overflow:hidden;box-shadow:0 7px 0 var(--line);transition:background 1.2s}
+.launch.night{background:linear-gradient(#232661,#4a4fa3 70%,#cfe9b8 70%)}
+.rk{position:absolute;left:28%;bottom:27%;width:min(190px,30vw);transform:translateX(-50%) rotate(-45deg);transition:bottom 2.2s cubic-bezier(.6,0,.9,.6)}
+.rk img{width:100%}
+.rk.shake{animation:rshk .12s infinite}
+@keyframes rshk{50%{margin-left:3px}}
+.launch.go .rk{bottom:140%}
+.pad{position:absolute;left:28%;bottom:25%;transform:translateX(-50%);width:150px;height:22px;border:4px solid var(--line);border-radius:10px;background:#9aa3b5}
+.fuel{position:absolute;right:8%;top:10%;bottom:12%;width:min(110px,20vw);display:flex;flex-direction:column-reverse;gap:4px;padding:8px;border:4px solid var(--line);border-radius:26px;background:#fff}
+.fuel i{flex:1;border-radius:8px;background:#eef0f5;border:2px solid #d7dbe5;transition:.3s}
+.fuel i.on{background:linear-gradient(90deg,#ff8a5b,#ffd166);border-color:var(--line)}
+.fbtn{position:absolute;left:28%;bottom:6%;transform:translateX(-50%)}
+.cnt{position:absolute;left:28%;top:30%;transform:translateX(-50%);font:700 90px Jua,sans-serif;color:#fff;-webkit-text-stroke:4px var(--line)}
+/* 소리 우체부 */
+.town{position:relative;width:min(760px,96vw);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#d4efff 0 62%,#c9c2b0 62% 70%,#a8dc8f 70%);box-shadow:0 7px 0 var(--line);padding:18px 14px 14px}
+.houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px 8px}
+.house{position:relative;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center}
+.house .roof{width:0;height:0;border-left:44px solid transparent;border-right:44px solid transparent;border-bottom:34px solid var(--rc);filter:drop-shadow(0 -3px 0 var(--line))}
+.house .wall{width:76px;height:58px;border:4px solid var(--line);border-radius:0 0 8px 8px;background:#fff7e6;position:relative}
+.house .wall:before{content:"";position:absolute;left:27px;bottom:0;width:18px;height:28px;border:3px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:#c98d5a}
+.house .win{position:absolute;left:6px;top:8px;width:16px;height:16px;border:3px solid var(--line);background:#cfe9fb;transition:.3s}
+.house.got .win{background:#ffe066;box-shadow:0 0 10px #ffe066}
+.house .mb{position:absolute;right:-6px;bottom:-4px;width:30px;opacity:.95}
+.house .lt{position:absolute;top:-10px;width:38px;opacity:0;transform:scale(.3);transition:.4s}
+.house.got .lt{opacity:1;transform:none}
+.house.nx .wall{box-shadow:0 0 0 4px #ffe066}
+.bag{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.bag img{width:64px;animation:bob 1.6s ease-in-out infinite}
 /* 소리 다리 건너기 */
 .river{position:relative;width:min(760px,96vw);height:min(400px,56vh);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#cdeeff 0 34%,#7cc6fe 34% 80%,#cdeeff 80%);overflow:hidden;box-shadow:0 7px 0 var(--line)}
 .river .bank{position:absolute;top:24%;bottom:0;width:13%;background:#a8dc8f;border:4px solid var(--line);border-bottom:0}
@@ -274,7 +303,7 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 /* 말 꽃밭 */
 .garden{width:min(700px,94vw);display:grid;grid-template-columns:repeat(var(--gc),1fr);gap:12px;padding:20px;border:4px solid var(--line);border-radius:28px;background:#c9e9a8;box-shadow:0 7px 0 var(--line)}
 .plot{position:relative;aspect-ratio:1;border:3px solid var(--line);border-radius:50% 50% 18px 18px/30% 30% 18px 18px;background:#a97a52;box-shadow:inset 0 8px 0 #8b6040;padding:0;overflow:visible}
-.plot .fl{position:absolute;left:50%;bottom:30%;transform:translateX(-50%) scale(0);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1);width:60%;aspect-ratio:1}
+.plot .fl{position:absolute;left:50%;bottom:28%;transform:translateX(-50%) scale(0);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.6,.5,1);width:86%;aspect-ratio:1;object-fit:contain}
 .plot.bloom .fl{transform:translateX(-50%) scale(1)}
 .fl .st{position:absolute;left:46%;top:50%;width:8%;height:70%;background:#4f9a4a;border-radius:4px}
 .fl .pt{position:absolute;width:42%;height:42%;border-radius:50%;border:3px solid var(--line);background:var(--fc)}
@@ -832,6 +861,9 @@ footer::before{display:none}
     <div class="seg" id="sGoal"></div>
     <h3>효과음</h3>
     <div class="seg" id="sSnd"></div>
+    <h3>무의미 낱말 목소리</h3>
+    <p class="msg">녹음해 둔 선생님 목소리로 들려줘요. 녹음이 없는 소리는 기계 음성으로 나와요.</p>
+    <div class="seg" id="sVox"></div>
     <h3>오류 유형 기록</h3>
     <p class="msg">켜면 놀이가 끝난 뒤 결과 화면에서, 틀린(X) 말에 대치·생략·왜곡·첨가를 적을 수 있어요. 기록지에도 같이 나와요.</p>
     <div class="seg" id="sErr"></div>
@@ -1092,6 +1124,13 @@ let ac=null;
 function tone(f,d,type){if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.14,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const cheer=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle'),i*90));
 const boo=()=>tone(330,.18,'triangle');
+const AVS=new Set("가거고구그기까꺼꼬꾸끄끼나너노놈누느니다대더도두드디따떠또뚜뜨띠라래로루르리마만말매머먹먼모무묵문물므미믿바버보부브비빠뻐뽀뿌쁘삐사서소수스시싸써쏘쑤쓰씨아알애어언얼오옹우울움으윽은읃을음읍응이일입잉자재저조주즈지짜쩌쪼쭈쯔찌차채처초추츠치카캐커코쿠크키타태터토투트티파패퍼포푸프피하해허호후흐히".split(''));
+const VOX=[['f1','여자 선생님'],['f2','여자 선생님2'],['m1','남자 선생님'],['tts','기계 음성']];
+let vq=[];function stopVox(){vq.forEach(a=>{try{a.pause()}catch(e){}});vq=[]}
+function sayX(t){const v=S.vox||'f1';if(v==='tts'||![...t].every(c=>AVS.has(c))){say(t);return}
+  stopVox();try{speechSynthesis.cancel()}catch(e){}const L=[...t].map(c=>{const a=new Audio(`audio/v/${v}/${c}.mp3`);a.preload='auto';return a});vq=L;
+  L.forEach((a,i)=>{if(i<L.length-1)a.onended=()=>{if(vq===L)setTimeout(()=>{if(vq===L)L[i+1].play().catch(()=>{})},40)}});
+  L[0].onerror=()=>{if(vq===L)say(t)};L[0].play().catch(()=>say(t))}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.8;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ko'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const wiggle=el=>{if(!el)return;el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')};
 
@@ -1123,7 +1162,7 @@ $('cues').onclick=e=>{const b=e.target.closest('[data-c]');if(b)okWith('C',b.dat
 const CONS=['ㄱ','ㄲ','ㅋ','ㄷ','ㄸ','ㅌ','ㅂ','ㅃ','ㅍ','ㅅ','ㅆ','ㅈ','ㅉ','ㅊ','ㄴ','ㅁ','ㅇ','ㄹ','ㅎ'];
 $('againBtn').onclick=()=>{if(!pend)return;$('cues').hidden=true;rec(pend.item,false);boo();wiggle($('card'))};
 $('skipBtn').onclick=()=>{if(!pend)return;const p=pend;pend=null;rec(p.item,null);$('pop').classList.remove('on');if(p.onSkip)p.onSkip(p.item);hint(g.def.hint)};
-$('sayBtn').onclick=()=>{if(pend)say(pend.item.t)};
+$('sayBtn').onclick=()=>{if(pend)(g&&g.def.k==='x'?sayX:say)(pend.item.t)};
 
 /* ---------- 단어: 소리 뽑기 ---------- */
 function gacha(sc){
@@ -1266,7 +1305,7 @@ function tgtChips(T,ids,cb,story){
   $(ids[2]).parentElement.hidden=!!story;
   chips(ids[2],gpos(G).map(p=>[p,posL(G,p)]),v=>T.pos.includes(v),v=>{const n=T.pos.includes(v)?T.pos.filter(x=>x!==v):gpos(G).filter(x=>x===v||T.pos.includes(x));if(n.length)T.pos=n},cb);
 }
-function stop(){timers.forEach(clearTimeout);timers=[];pend=null;$('pop').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
+function stop(){timers.forEach(clearTimeout);timers=[];pend=null;$('pop').classList.remove('on');stopVox();try{speechSynthesis.cancel()}catch(e){}}
 function start(def){
   if(g)logSession();stop();g={def,got:[],stats:{},deck:[],last:null,story:null,retell:null,goal:S.goal};
   view('game');$('gtitle').innerHTML=`${esc(def.name)}<small>${esc(def.k==='s'?grp(R.g).name:tLab(R))}</small>`;
@@ -1327,6 +1366,7 @@ function detectAny(t){const r=[];GR.forEach(G=>{G.ph.forEach(p=>['어두','어�
 function renderSet(){
   seg('sGoal',[[5,'5개'],[8,'8개'],[10,'10개'],[15,'15개']],v=>S.goal===+v,v=>S.goal=+v);
   seg('sSnd',[['on','켜기'],['off','끄기']],v=>S.snd===(v==='on'),v=>S.snd=v==='on');
+  seg('sVox',VOX,v=>(S.vox||'f1')===v,v=>{S.vox=v;if(v!=='tts')setTimeout(()=>sayX('자'),50)});
   seg('sErr',[['off','끄기'],['on','켜기']],v=>!!S.err===(v==='on'),v=>S.err=v==='on');
   $('preview').innerHTML=custom.map(x=>`<span class="chip">${pic(x)} ${esc(x.t)}<button data-d="${esc(x.t)}" aria-label="${esc(x.t)} 지우기">✕</button></span>`).join('');
   $('preview').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{custom=custom.filter(x=>x.t!==b.dataset.d);save();renderSet()});
@@ -1559,7 +1599,7 @@ function alien(sc){
    <div class="bub"></div></div>`;
   const al=sc.querySelector('.alien'),bub=sc.querySelector('.bub');
   sc.onclick=e=>{if(!e.target.closest('.alien')||pend)return;const it=next();
-    bub.textContent=it.t;bub.classList.add('on');al.classList.add('talk');say(it.t);tone(520,.1,'square');
+    bub.textContent=it.t;bub.classList.add('on');al.classList.add('talk');sayX(it.t);tone(520,.1,'square');
     later(()=>al.classList.remove('talk'),700);
     later(()=>judge(it,()=>{bub.classList.remove('on');const l=sc.querySelectorAll('.lt')[lit++];if(l)l.classList.add('on');tone(988,.15,'triangle');
       if(lit>=N)later(()=>sc.querySelector('.ship').classList.add('go'),300)},()=>bub.classList.remove('on')),900)};
@@ -1576,7 +1616,7 @@ function monster(sc){
     z.innerHTML=`<button class="egg" style="--ec:${c}" aria-label="몬스터 알"><i style="left:20px;top:40px"></i><i style="left:70px;top:70px"></i><i style="left:34px;top:100px"></i></button>`;hint('알을 톡 눌러 봐요!')};
   const show=()=>{z.innerHTML=`<button class="mstage" aria-label="몬스터">${monHTML(seed)}<span class="ntag">${esc(cur.t)}</span><span class="ndots">${Array.from({length:NEED},(_,i)=>`<i class="${i<stage?'on':''}"></i>`).join('')}</span></button>`;
     z.querySelector('.mon').classList.add('s'+Math.max(1,stage))};
-  const call=()=>{say(cur.t);judge(cur,()=>{stage++;show();const m=z.querySelector('.mon');m.classList.add('hop');tone(660+stage*120,.15,'triangle');
+  const call=()=>{sayX(cur.t);judge(cur,()=>{stage++;show();const m=z.querySelector('.mon');m.classList.add('hop');tone(660+stage*120,.15,'triangle');
       if(stage>=NEED){later(()=>{row.insertAdjacentHTML('beforeend',`<span class="mini">${monHTML(seed)}${esc(cur.t)}</span>`);if(g.got.length<GOAL())egg()},700)}
       else hint(`이름을 한 번 더 불러 줘요! (${stage}/${NEED})`)},
     ()=>{if(stage>0)row.insertAdjacentHTML('beforeend',`<span class="mini">${monHTML(seed)}${esc(cur.t)}</span>`);egg()})};
@@ -1601,11 +1641,31 @@ function bridge(sc){
 }
 /* ---------- 구·문장: 말 꽃밭 ---------- */
 function garden(sc){
-  const N=GOAL(),c=N<=6?3:N<=12?4:5;
-  sc.innerHTML=`<div class="garden" style="--gc:${c}">${Array.from({length:N},(_,i)=>{const fc=COLORS[i%COLORS.length];
-    return `<button class="plot" aria-label="꽃밭"><span class="fl" style="--fc:${fc}"><span class="st"></span><span class="pt" style="left:29%;top:-8%"></span><span class="pt" style="left:-2%;top:16%"></span><span class="pt" style="left:60%;top:16%"></span><span class="pt" style="left:12%;top:44%"></span><span class="pt" style="left:46%;top:44%"></span><span class="ct"></span></span></button>`}).join('')}</div>`;
+  const N=GOAL(),c=N<=6?3:N<=12?4:5,FL=['j74','r103','r157','j10','n204'];
+  sc.innerHTML=`<div class="garden" style="--gc:${c}">${Array.from({length:N},(_,i)=>`<button class="plot" aria-label="꽃밭"><img class="fl" src="img/words/${FL[i%FL.length]}.webp" alt=""></button>`).join('')}</div>`;
   sc.onclick=e=>{const p=e.target.closest('.plot:not(.bloom)');if(!p||pend)return;p.classList.add('seed');tone(440,.08);
     later(()=>judge(next(),()=>{p.classList.remove('seed');p.classList.add('bloom');tone(784,.18,'triangle')},()=>p.classList.remove('seed')),300)};
+}
+/* ---------- 문장: 로켓 발사 ---------- */
+function rocket(sc){
+  const N=GOAL();let n=0;
+  sc.innerHTML=`<div class="launch"><span class="pad"></span><div class="rk"><img src="img/words/r041.webp" alt=""></div>
+   <div class="fuel">${Array.from({length:N},()=>'<i></i>').join('')}</div><button class="btn fbtn" id="fuelBtn">⛽ 연료 넣기</button></div>`;
+  const L=sc.querySelector('.launch'),F=[...sc.querySelectorAll('.fuel i')];
+  sc.onclick=e=>{if(!e.target.closest('#fuelBtn')||pend||n>=N)return;tone(500,.08);
+    judge(next(),()=>{F[n++].classList.add('on');tone(400+n*40,.12,'triangle');
+      if(n>=N){const b=$('fuelBtn');b.remove();const c=document.createElement('div');c.className='cnt';L.appendChild(c);
+        sc.querySelector('.rk').classList.add('shake');[3,2,1].forEach((k,i)=>later(()=>{c.textContent=k;tone(600,.15,'square')},i*700));
+        later(()=>{c.remove();L.classList.add('night','go');tone(990,.4,'sawtooth')},2100)}})};
+}
+/* ---------- 문장: 소리 우체부 ---------- */
+function post(sc){
+  const N=GOAL(),c=N<=6?3:N<=10?5:N<=15?5:5;let n=0;const RC=['#ff8fa3','#7cc6fe','#8fd694','#ffd166','#c3a6ff','#ffa96b'];
+  sc.innerHTML=`<div class="town"><div class="houses" style="--hc:${c}">${Array.from({length:N},(_,i)=>`<button class="house${i?'':' nx'}" style="--rc:${RC[i%RC.length]}" aria-label="집"><img class="lt" src="img/words/r083.webp" alt=""><span class="roof"></span><span class="wall"><span class="win"></span><img class="mb" src="img/words/j71.webp" alt=""></span></button>`).join('')}</div>
+   <div class="bag"><img src="img/words/r083.webp" alt=""><b>반짝이는 집에 편지를 배달해요!</b></div></div>`;
+  const H=[...sc.querySelectorAll('.house')];
+  sc.onclick=e=>{const h=e.target.closest('.house.nx');if(!h||pend)return;tone(520,.08);
+    judge(next(),()=>{h.classList.remove('nx');h.classList.add('got');n++;tone(880,.15,'triangle');if(H[n])H[n].classList.add('nx')})};
 }
 const WGAMES=['board','gacha','claw','fish','tower','shop','wtrain','treasure','mole','balloon','puzzle'];
 Object.assign(GM,{
@@ -1621,15 +1681,17 @@ Object.assign(GM,{
  puzzle:{name:'그림 퍼즐',desc:'조각을 열면 그림이 보여요',art:'🧩',pic:'퍼즐',c:'#efe3fb',bag:'연 조각',hint:'조각을 눌러요!',start:puzzle,isNew:1},
  alien:{name:'외계인 말 따라 하기',desc:'외계인 말을 따라 하면 우주선에 불이 켜져요',art:'👽',c:'#dcd8f7',bag:'켠 불',hint:'외계인을 톡 눌러 봐요!',start:alien,isNew:1},
  monster:{name:'몬스터 이름 짓기',desc:'이름을 세 번 불러 주면 몬스터가 자라요',art:'👾',c:'#e1f5d6',bag:'부른 이름',hint:'몬스터 이름을 불러 줘요!',start:monster,isNew:1},
- bridge:{name:'소리 다리 건너기',desc:'말할 때마다 다리 판자를 놓아요',art:'🌉',c:'#d6ecfb',bag:'놓은 판자',hint:'반짝이는 판자를 눌러요!',start:bridge,isNew:1},
- garden:{name:'말 꽃밭',desc:'말하면 꽃이 피어요',art:'🌷',c:'#fde2ec',bag:'피운 꽃',hint:'흙을 눌러 씨앗을 심어요!',start:garden,isNew:1}});
+ bridge:{name:'소리 다리 건너기',desc:'말할 때마다 다리 판자를 놓아요',art:'🌉',ui:'bridge',c:'#d6ecfb',bag:'놓은 판자',hint:'반짝이는 판자를 눌러요!',start:bridge,isNew:1},
+ garden:{name:'말 꽃밭',desc:'말하면 꽃이 피어요',art:'🌷',ui:'garden',c:'#fde2ec',bag:'피운 꽃',hint:'흙을 눌러 씨앗을 심어요!',start:garden,isNew:1},
+ rocket:{name:'로켓 발사',desc:'문장을 말하면 연료가 차고, 다 차면 발사!',art:'🚀',pic:'로켓',c:'#dfe9f7',bag:'넣은 연료',hint:'연료 넣기를 눌러요!',start:rocket,isNew:1},
+ post:{name:'소리 우체부',desc:'문장을 말하고 집집마다 편지를 배달해요',art:'✉️',pic:'우체통',c:'#ffe3c9',bag:'배달한 편지',hint:'반짝이는 집을 눌러요!',start:post,isNew:1}});
 
 const LVS=[{lv:'무의미',k:'x',c:'#efe3fb',d:'#8a6bc9',img:'r206',desc:'1~2음절 무의미 낱말을 따라 말해요.'},
  {lv:'낱말',k:'w',c:'#fde2df',d:'#d9695e',img:'r029',desc:'1~3음절 낱말을 말해요.'},
  {lv:'구',k:'p',c:'#fff0bf',d:'#b9862a',img:'r022',desc:'두 낱말로 된 구를 말해요.'},
  {lv:'문장',k:'n',c:'#e1f2dc',d:'#3f8f55',img:'r083',desc:'짧은 문장을 말해요.'},
  {lv:'이야기',k:'s',c:'#dfe9f7',d:'#4f7fb8',img:'r277',desc:'장면이 이어지는 4컷·6컷 그림 이야기를 말해요.'}];
-const lvGames=L=>L.k==='s'?['book','train']:L.k==='x'?['alien','monster']:'pn'.includes(L.k)?['bridge','garden',...WGAMES]:WGAMES;
+const lvGames=L=>({s:['book','train'],x:['alien','monster'],p:['bridge','garden'],n:['rocket','post']})[L.k]||WGAMES;
 let curLv=1,PO=null;
 const imgT=(w,e)=>{const id=WIMG[w];return id?`<img src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${esc(e||'⭐')}'))">`:(e||'⭐')};
 function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
