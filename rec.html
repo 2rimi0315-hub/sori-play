@@ -41,8 +41,8 @@ button:disabled{opacity:.4}
 </head>
 <body>
 <div class="wrap">
-<h1>🚦 무의미 음절 녹음하기</h1>
-<p class="sub">신호등 소리 놀이터 무의미 낱말에 쓸 음절 83개예요. 녹음한 뒤 맨 아래 <b>파일로 저장</b>을 눌러 zip 파일을 보내 주세요.</p>
+<h1>🚦 무의미 낱말 녹음하기</h1>
+<p class="sub">신호등 소리 놀이터 무의미 낱말에 쓸 소리예요. 녹음한 뒤 맨 아래 <b>파일로 저장</b>을 눌러 zip 파일을 보내 주세요.</p>
 
 <div class="box">
   <div class="row"><b>누구 목소리인가요?</b>
@@ -53,7 +53,7 @@ button:disabled{opacity:.4}
   <p class="tip">한글 소리 여행 녹음 때와 같은 사람이 같은 칸을 골라 주세요. 조용한 곳에서, 마이크와 한 뼘 거리로, 평소 속도로 또박또박 한 번만 말해요.</p>
 </div>
 
-<div class="row" id="tabs" hidden></div>
+<div class="box"><div class="row" id="tabs"></div><p class="tip">2음절은 한 단어처럼 이어서 자연스럽게 말해 주세요. ㅈㅉㅊ 2음절부터 하면 돼요.</p></div>
 <div class="box stage">
   <div class="cnt" id="cnt"></div>
   <div class="cur" id="cur">-</div>
@@ -87,8 +87,8 @@ const GROUPS=[
  ['받침 [ㅁ]','암앰엄옴임'],
  ['받침 [ㅂ]','맙맵멉몹뭅믑밉압앱업옵웁'],
  ['받침 [ㅇ]','망맹멍몽뭉믕밍앙앵엉웅']];
-const TABS=[['x','무의미 음절',GROUPS.flatMap(g=>[...g[1]])]];
-let tab='x';
+const TABS=[['x','1음절 (낱소리)',GROUPS.flatMap(g=>[...g[1]])],['j2','ㅈㅉㅊ 2음절',["아자", "아짜", "애재", "애째", "애채", "어저", "어쩌", "어처", "오조", "오쪼", "오초", "우쭈", "우추", "으즈", "으쯔", "으츠", "이지", "이찌", "이치", "자마", "재매", "저머", "주무", "즈므", "지미", "짜마", "째매", "쩌머", "쪼모", "쭈무", "쯔므", "찌미", "차마", "채매", "처머", "초모", "추무", "츠므", "치미"]],['o2','나머지 2음절',["가마", "개매", "거머", "구무", "그므", "까마", "깨매", "꺼머", "꼬모", "꾸무", "끄므", "끼미", "나남", "나마", "내냄", "내매", "너넘", "너머", "노놈", "누눔", "누무", "느늠", "느므", "니님", "니미", "다마", "대매", "더머", "도모", "두무", "드므", "디미", "따마", "때매", "떠머", "또모", "뚜무", "뜨므", "띠미", "래매", "러머", "로모", "루무", "르므", "리미", "마나", "마막", "마만", "마맏", "마말", "마맙", "마망", "매내", "매맥", "매맨", "매맫", "매맬", "매맵", "매맹", "머너", "머먹", "머먼", "머먿", "머멀", "머멉", "머멍", "모노", "모목", "모몬", "모몯", "모몰", "모몹", "모몽", "무누", "무묵", "무문", "무묻", "무물", "무뭅", "무뭉", "므느", "므믁", "므믄", "므믇", "므믈", "므믑", "므믕", "미니", "미믹", "미민", "미믿", "미밀", "미밉", "미밍", "바마", "배매", "버머", "보모", "부무", "브므", "비미", "빠마", "빼매", "뻐머", "뽀모", "뿌무", "쁘므", "삐미", "사마", "새매", "서머", "소모", "수무", "스므", "시미", "싸마", "쌔매", "써머", "쏘모", "쑤무", "쓰므", "씨미", "아까", "아나", "아다", "아따", "아라", "아바", "아사", "아싸", "아카", "아타", "악바", "안마", "앋가", "알바", "암바", "압가", "앙바", "애개", "애깨", "애내", "애대", "애때", "애래", "애배", "애빼", "애새", "애쌔", "애캐", "애태", "애패", "애해", "액바", "앤마", "앧가", "앨바", "앰바", "앱가", "앵바", "어거", "어꺼", "어너", "어더", "어떠", "어러", "어버", "어뻐", "어써", "어커", "어터", "어퍼", "어허", "억바", "언마", "얻가", "얼바", "엄바", "업가", "엉바", "오고", "오꼬", "오노", "오도", "오또", "오로", "오모", "오보", "오뽀", "오소", "오쏘", "오코", "오토", "오포", "오호", "옥바", "온마", "옫가", "올바", "옴바", "옵가", "옹바", "우구", "우꾸", "우누", "우두", "우뚜", "우루", "우무", "우부", "우뿌", "우수", "우쑤", "우쿠", "우투", "우푸", "우후", "욱바", "운마", "욷가", "울바", "움바", "웁가", "웅바", "으그", "으끄", "으느", "으드", "으뜨", "으르", "으므", "으브", "으쁘", "으스", "으쓰", "으크", "으트", "으프", "으흐", "윽바", "은마", "읃가", "을바", "음바", "읍가", "응바", "이기", "이끼", "이니", "이디", "이띠", "이삐", "이시", "이씨", "이키", "이티", "이피", "이히", "익바", "인마", "읻가", "일바", "임바", "입가", "잉바", "카마", "캐매", "커머", "코모", "쿠무", "크므", "키미", "타마", "태매", "터머", "토모", "투무", "트므", "티미", "파마", "패매", "퍼머", "포모", "푸무", "프므", "피미", "해매", "허머", "호모", "후무", "흐므", "히미"]]];
+let tab=localStorage.getItem('rec-tab2')||'j2';
 const TL=()=>TABS.find(t=>t[0]===tab)[2];
 const KEY=t=>tab==='x'?`${voice}/${t}`:`${voice}/${tab}/${t}`;
 const $=id=>document.getElementById(id);
@@ -102,15 +102,15 @@ async function refresh(){const ks=await dbKeys(),pre=tab==='x'?voice+'/':`${voic
 function draw(){const L=TL();
   document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===voice));
   $('tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${t[0]===tab?'on':''}">${t[1]} (${t[2].length})</button>`).join('');
-  const s=L[idx];$('cur').textContent=s;$('cur').className='cur'+(tab==='x'?'':tab==='w'?' w':' l');$('cnt').textContent=`${idx+1} / ${L.length}`;
+  const s=L[idx];$('cur').textContent=s;$('cur').className='cur'+(tab==='x'?'':' w');$('cnt').textContent=`${idx+1} / ${L.length}`;
   $('play').disabled=!have.has(s);localStorage.setItem('rec-idx',idx);
   const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   if(tab==='x')$('groups').innerHTML=GROUPS.map(([n,t])=>`<div class="gh">${n}</div><div class="grid">${[...t].map(c=>`<button data-s="${c}" class="${have.has(c)?'done':''} ${c===s?'sel':''}">${c}</button>`).join('')}</div>`).join('');
-  else if(tab==='w')$('groups').innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${L.map((c,i)=>`<button data-i="${i}" style="font-size:18px" class="${have.has(c)?'done':''} ${i===idx?'sel':''}">${esc(c)}</button>`).join('')}</div>`;
+  else if(tab!=='s'&&tab!=='p'&&tab!=='n')$('groups').innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${L.map((c,i)=>`<button data-i="${i}" style="font-size:18px" class="${have.has(c)?'done':''} ${i===idx?'sel':''}">${esc(c)}</button>`).join('')}</div>`;
   else $('groups').innerHTML=`<div class="lst">${L.map((c,i)=>`<button data-i="${i}" class="${have.has(c)?'done':''} ${i===idx?'sel':''}">${i+1}. ${esc(c)}</button>`).join('')}</div>`;
   $('stat').textContent=`이 탭 ${have.size} / ${L.length}개 녹음함`;
 }
-$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||rec)return;tab=b.dataset.tab;localStorage.setItem('rec-tab',tab);idx=0;refresh()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||rec)return;tab=b.dataset.tab;localStorage.setItem('rec-tab2',tab);idx=0;refresh()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(rec)return;voice=b.dataset.v;localStorage.setItem('rec-voice',voice);refresh()});
 $('groups').onclick=e=>{const b=e.target.closest('[data-s],[data-i]');if(!b||rec)return;idx=b.dataset.i!==undefined?+b.dataset.i:TL().indexOf(b.dataset.s);draw()};
 $('prev').onclick=()=>{if(rec)return;idx=(idx+TL().length-1)%TL().length;draw()};
