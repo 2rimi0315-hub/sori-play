@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>신호등 소리 놀이터 · 음절 녹음</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--line:#3b2f1e;--bg:#fff3c4;--card:#fffdf4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--line);font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0 2px}
+.sub{margin:0 0 12px;font-size:14px;color:#6b5a3e}
+.box{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line);padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;border:3px solid var(--line);border-radius:14px;background:#fff;padding:6px 14px;min-height:44px;cursor:pointer}
+button.on{background:#ffd166}
+button:disabled{opacity:.4}
+.stage{text-align:center}
+.cur{font-size:110px;line-height:1.1;font-weight:700;margin:6px 0}
+.cnt{font-size:14px;color:#6b5a3e}
+.big{font-size:22px;padding:10px 26px;border-radius:20px}
+.rec{background:#ff8fa3}
+.rec.live{background:#e0485f;color:#fff;animation:pl 1s infinite}
+@keyframes pl{50%{transform:scale(1.05)}}
+.meter{height:10px;border:2px solid var(--line);border-radius:8px;background:#fff;margin:10px auto 0;max-width:320px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#8fd694;transition:width .05s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.grid button{padding:4px;font-size:22px;min-height:50px;position:relative}
+.grid button.done{background:#d6f2c9}
+.grid button.done:after{content:"✓";position:absolute;right:4px;top:0;font-size:12px;color:#2f7a3c}
+.grid button.sel{outline:4px solid #ffd166}
+.gh{font-size:14px;margin:10px 0 4px;color:#6b5a3e}
+.msg{min-height:20px;font-size:14px;margin-top:6px}
+.tip{font-size:13px;color:#6b5a3e;margin:6px 0 0;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🚦 음절 녹음하기</h1>
+<p class="sub">신호등 소리 놀이터 무의미 낱말에 쓸 음절이에요. 녹음한 뒤 맨 아래 <b>파일로 저장</b>을 눌러 zip 파일을 보내 주세요.</p>
+
+<div class="box">
+  <div class="row"><b>누구 목소리인가요?</b>
+    <button data-v="f1">여자 선생님</button><button data-v="f2">여자 선생님2</button><button data-v="m1">남자 선생님</button>
+  </div>
+  <p class="tip">한글 소리 여행 녹음 때와 같은 사람이 같은 칸을 골라 주세요. 조용한 곳에서, 마이크와 한 뼘 거리로, 평소 속도로 또박또박 한 번만 말해요.</p>
+</div>
+
+<div class="box stage">
+  <div class="cnt" id="cnt"></div>
+  <div class="cur" id="cur">-</div>
+  <div class="row" style="justify-content:center">
+    <button id="prev">◀ 이전</button>
+    <button id="recBtn" class="big rec">● 녹음</button>
+    <button id="play" disabled>▶ 듣기</button>
+    <button id="next">다음 ▶</button>
+  </div>
+  <div class="meter"><i id="lvl"></i></div>
+  <p class="tip">녹음을 누르고 말한 뒤 한 번 더 누르면 저장되고 다음 음절로 넘어가요. 스페이스바로도 할 수 있어요. 다시 하려면 그 음절을 눌러 한 번 더 녹음하면 돼요.</p>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="box"><div id="groups"></div></div>
+
+<div class="box">
+  <div class="row"><button id="save" class="big" style="background:#8fd694">💾 파일로 저장 (zip)</button><span id="stat"></span></div>
+  <p class="tip">녹음은 이 기기의 브라우저에 임시로 남아 있어서, 창을 닫았다 다시 열어도 이어서 할 수 있어요. 세 분이 따로 녹음해도 되고, 한 기기에서 목소리 칸을 바꿔 가며 해도 돼요.</p>
+</div>
+</div>
+
+<script>
+const GROUPS=[
+ ['ㅐ 모음','개깨내때배빼새쌔째'],
+ ['그 밖의 음절','러남냄넘눔늠님'],
+ ['받침 [ㄱ]','막맥목믁믹악액억옥욱익'],
+ ['받침 [ㄴ]','맨몬믄민안앤온운인'],
+ ['받침 [ㄷ]','맏맫먿몯묻믇앋앧얻옫욷읻'],
+ ['받침 [ㄹ]','맬멀몰믈밀앨올'],
+ ['받침 [ㅁ]','암앰엄옴임'],
+ ['받침 [ㅂ]','맙맵멉몹뭅믑밉압앱업옵웁'],
+ ['받침 [ㅇ]','망맹멍몽뭉믕밍앙앵엉웅']];
+const LIST=GROUPS.flatMap(g=>[...g[1]]);
+const $=id=>document.getElementById(id);
+let voice=localStorage.getItem('rec-voice')||'f1',idx=0,rec=null,stream=null,chunks=[],an=null,raf=0;
+const DB=new Promise((ok,no)=>{const r=indexedDB.open('sori-rec',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const dbGet=k=>DB.then(d=>new Promise(ok=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}));
+const dbPut=(k,v)=>DB.then(d=>new Promise(ok=>{const t=d.transaction('a','readwrite');t.objectStore('a').put(v,k);t.oncomplete=ok}));
+const dbKeys=()=>DB.then(d=>new Promise(ok=>{const q=d.transaction('a').objectStore('a').getAllKeys();q.onsuccess=()=>ok(q.result)}));
+let have=new Set();
+async function refresh(){have=new Set((await dbKeys()).filter(k=>k.startsWith(voice+'/')).map(k=>k.split('/')[1]));draw()}
+function draw(){
+  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===voice));
+  const s=LIST[idx];$('cur').textContent=s;$('cnt').textContent=`${idx+1} / ${LIST.length}`;
+  $('play').disabled=!have.has(s);
+  $('groups').innerHTML=GROUPS.map(([n,t])=>`<div class="gh">${n}</div><div class="grid">${[...t].map(c=>`<button data-s="${c}" class="${have.has(c)?'done':''} ${c===s?'sel':''}">${c}</button>`).join('')}</div>`).join('');
+  $('stat').textContent=`${have.size} / ${LIST.length}개 녹음함`;
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(rec)return;voice=b.dataset.v;localStorage.setItem('rec-voice',voice);refresh()});
+$('groups').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||rec)return;idx=LIST.indexOf(b.dataset.s);draw()};
+$('prev').onclick=()=>{if(rec)return;idx=(idx+LIST.length-1)%LIST.length;draw()};
+$('next').onclick=()=>{if(rec)return;idx=(idx+1)%LIST.length;draw()};
+$('play').onclick=async()=>{const b=await dbGet(voice+'/'+LIST[idx]);if(b)new Audio(URL.createObjectURL(b)).play()};
+async function start(){
+  try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:false}})}
+  catch(e){$('msg').textContent='마이크를 쓸 수 없어요. 주소창 옆 자물쇠에서 마이크를 허용해 주세요.';return}
+  chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=saveRec;rec.start();
+  $('recBtn').classList.add('live');$('recBtn').textContent='■ 멈추기';$('msg').textContent='';
+  const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(stream);an=ac.createAnalyser();an.fftSize=512;src.connect(an);
+  const d=new Uint8Array(an.fftSize);const tick=()=>{an.getByteTimeDomainData(d);let m=0;for(const v of d)m=Math.max(m,Math.abs(v-128));$('lvl').style.width=Math.min(100,m/128*160)+'%';raf=requestAnimationFrame(tick)};tick();
+}
+async function saveRec(){
+  cancelAnimationFrame(raf);$('lvl').style.width='0';
+  const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});const s=LIST[idx];rec=null;
+  $('recBtn').classList.remove('live');$('recBtn').textContent='● 녹음';
+  if(blob.size<1500){$('msg').textContent='너무 짧아요. 다시 녹음해 주세요.';return}
+  await dbPut(voice+'/'+s,blob);have.add(s);$('msg').textContent=`'${s}' 저장했어요.`;
+  const nx=LIST.findIndex((c,i)=>i>idx&&!have.has(c));idx=nx>=0?nx:idx;draw();
+}
+$('recBtn').onclick=()=>{if(rec)rec.stop();else start()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('recBtn').click()}});
+$('save').onclick=async()=>{
+  const keys=await dbKeys();if(!keys.length){$('msg').textContent='아직 녹음이 없어요.';return}
+  const z=new JSZip();for(const k of keys){const b=await dbGet(k);const ext=(b.type.includes('mp4')?'m4a':b.type.includes('ogg')?'ogg':'webm');z.file(`${k}.${ext}`,b)}
+  const out=await z.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(out);
+  const d=new Date();a.download=`신호등_음절녹음_${d.getMonth()+1}월${d.getDate()}일.zip`;a.click();
+  $('stat').textContent=`${keys.length}개 파일을 zip으로 저장했어요.`;
+};
+refresh();
+</script>
+</body>
+</html>
