@@ -308,6 +308,21 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .bakery .cbtn{position:absolute;right:4%;top:5%;width:auto;white-space:nowrap;writing-mode:horizontal-tb;padding:8px 16px;font-size:18px;z-index:2}
 .bakery .party{position:absolute;left:0;right:0;top:8%;text-align:center;font:700 clamp(26px,5vw,40px) Jua,sans-serif;color:#d9695e;opacity:0;transform:scale(.4);transition:.5s cubic-bezier(.3,1.6,.5,1)}
 .bakery.done .party{opacity:1;transform:none}
+/* 이야기: 같은 그림 찾기 */
+.mem{width:min(820px,100%);display:grid;gap:12px;grid-template-columns:repeat(var(--mc),1fr)}
+.mcard{position:relative;aspect-ratio:4/3;border:0;background:none;padding:0;perspective:800px}
+.mcard .in{position:absolute;inset:0;transition:transform .45s;transform-style:preserve-3d}
+.mcard.up .in,.mcard.ok .in{transform:rotateY(180deg)}
+.mcard .bk,.mcard .fr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 0 var(--line)}
+.mcard .bk{background:repeating-linear-gradient(45deg,#ffe9a8 0 14px,#fff3c4 14px 28px);display:grid;place-items:center}
+.mcard .bk span{display:flex;gap:5px;background:var(--line);padding:6px 9px;border-radius:99px}
+.mcard .bk i{width:clamp(10px,2vw,16px);height:clamp(10px,2vw,16px);border-radius:50%;display:block}
+.mcard .fr{transform:rotateY(180deg);background:#fdf0d5}
+.mcard .fr .cut{width:100%;height:100%;border:0;border-radius:0;aspect-ratio:auto}
+.mcard.ok .fr{box-shadow:0 0 0 5px #6fd49a,0 5px 0 var(--line)}
+.mcard.ok{opacity:.55}
+.mpanel{position:fixed;inset:0;z-index:40;background:rgba(40,30,10,.45);display:grid;place-items:center;padding:14px}
+.mpanel .story{background:var(--bg,#fff3c4);border-radius:26px;padding:14px;max-height:96vh;overflow:auto}
 /* 소리 다리 건너기 */
 .river{position:relative;width:min(760px,96vw);height:min(400px,56vh);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#cdeeff 0 34%,#7cc6fe 34% 80%,#cdeeff 80%);overflow:hidden;box-shadow:0 7px 0 var(--line)}
 .river .bank{position:absolute;top:24%;bottom:0;width:13%;background:#a8dc8f;border:4px solid var(--line);border-bottom:0}
@@ -1314,6 +1329,30 @@ function train(sc){
     storyRun(sc,s,draw,move);
   });
 }
+/* ---------- 이야기: 같은 그림 찾기 ---------- */
+function memory(sc){
+  pickStory(sc,s=>{
+    const n=s.l.length,deck=[...s.l.keys(),...s.l.keys()].sort(()=>Math.random()-.5);let open=[],done=0,cur=-1,lock=false;
+    sc.innerHTML=`<div class="mem" style="--mc:${n===4?4:4}">${deck.map((k,i)=>`<button class="mcard" data-i="${i}" data-k="${k}" aria-label="카드"><span class="in"><span class="bk"><span><i style="background:#ff8f85"></i><i style="background:#ffd166"></i><i style="background:#6fd49a"></i></span></span><span class="fr">${cutH(s.l[k],'')}</span></span></button>`).join('')}</div>`;
+    hint('카드 두 장을 뒤집어 같은 그림을 찾아요!');
+    const panel=k=>{cur=k;const x=s.l[k];const d=document.createElement('div');d.className='mpanel';
+      d.innerHTML=`<div class="story"><div class="page flip">${cutH(x,'big',k+1)}<p class="pt">${hl(x.t)}</p><span class="pn">${esc(s.title)} · ${k+1}번째 장면</span></div>${sbtns('⭕ 잘 말했어요')}</div>`;sc.appendChild(d);hint('같은 그림을 찾았어요! 이 장면을 말해 봐요.')};
+    sc.onclick=e=>{
+      const pn=sc.querySelector('.mpanel');
+      if(pn){const cb=e.target.closest('[data-cue]'),b=cb||e.target.closest('[data-a]');if(!b)return;const it=s.l[cur],a=cb?'cueok':b.dataset.a;
+        if(a==='say')say(it.t);
+        else if(a==='cue'){const x=pn.querySelector('[data-cuebox]');if(x)x.hidden=!x.hidden}
+        else if(a==='again'){rec(it,false);boo();wiggle(pn.querySelector('.page'))}
+        else{rec(it,a==='ok'?true:a==='cueok'?'C':null,cb&&cb.dataset.cue);if(a==='ok'||a==='cueok')cheer();pn.remove();done++;
+          if(done>=n){hint('모두 찾았어요!');later(()=>retell(sc,s),900)}else hint('카드 두 장을 뒤집어 같은 그림을 찾아요!')}
+        return}
+      const c=e.target.closest('.mcard');if(!c||lock||c.classList.contains('up')||c.classList.contains('ok'))return;
+      c.classList.add('up');tone(520,.06);open.push(c);
+      if(open.length===2){lock=true;const [a,b]=open;open=[];
+        if(a.dataset.k===b.dataset.k){later(()=>{a.classList.add('ok');b.classList.add('ok');tone(880,.15,'triangle');lock=false;panel(+a.dataset.k)},600)}
+        else later(()=>{a.classList.remove('up');b.classList.remove('up');lock=false},1000)}};
+  });
+}
 
 const GM={
  gacha:{name:'소리 뽑기',desc:'손잡이를 돌려 캡슐을 뽑아요',art:'<span class="mini"></span>',c:'#ffd166',bag:'모은 캡슐',hint:'손잡이를 돌려요!',start:gacha},
@@ -1323,7 +1362,8 @@ const GM={
  box:{name:'소리 택배',desc:'상자를 열고 트럭에 실어요',art:'📦',c:'#ffd166',bag:'실은 택배',hint:'상자를 눌러 열어요!',start:deliv},
  hide:{name:'숲속 숨은 그림',desc:'나무 뒤에 숨은 그림을 찾아요',art:'🌳',c:'#bfe8a8',bag:'찾은 그림',hint:'나무를 눌러 찾아봐요!',start:hide},
  book:{name:'소리 그림책',desc:'한 컷씩 말하고 넘겨요',art:'📖',c:'#ff8fa3',hint:'',start:book},
- train:{name:'소리 기차 여행',desc:'역마다 한 컷씩 말해요',art:'🚂',c:'#c3a6ff',hint:'',start:train}};
+ train:{name:'소리 기차 여행',desc:'역마다 한 컷씩 말해요',art:'🚂',c:'#c3a6ff',hint:'',start:train},
+ memory:{name:'같은 그림 찾기',desc:'같은 장면 카드 두 장을 찾고 그 장면을 말해요',art:'🃏',ui:'memory',c:'#ffe3c9',hint:'',start:memory,isNew:1}};
 function chips(id,opts,on,set,cb){$(id).innerHTML=opts.map(([v,t])=>`<button data-v="${esc(v)}" aria-pressed="${on(v)}">${t}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);cb()})}
 function tgtChips(T,ids,cb,story){
   const G=grp(T.g);
@@ -1730,7 +1770,7 @@ const LVS=[{lv:'무의미',k:'x',c:'#efe3fb',d:'#8a6bc9',img:'r206',desc:'1~2음
  {lv:'구',k:'p',c:'#fff0bf',d:'#b9862a',img:'r022',desc:'두 낱말로 된 구를 말해요.'},
  {lv:'문장',k:'n',c:'#e1f2dc',d:'#3f8f55',img:'r083',desc:'짧은 문장을 말해요.'},
  {lv:'이야기',k:'s',c:'#dfe9f7',d:'#4f7fb8',img:'r277',desc:'장면이 이어지는 4컷·6컷 그림 이야기를 말해요.'}];
-const lvGames=L=>({s:['book','train'],x:['alien','monster'],p:['bridge','cake'],n:['rocket','post']})[L.k]||WGAMES;
+const lvGames=L=>({s:['book','train','memory'],x:['alien','monster'],p:['bridge','cake'],n:['rocket','post']})[L.k]||WGAMES;
 let curLv=1,PO=null;
 const imgT=(w,e)=>{const id=WIMG[w];return id?`<img src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${esc(e||'⭐')}'))">`:(e||'⭐')};
 function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
