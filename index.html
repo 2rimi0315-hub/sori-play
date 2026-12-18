@@ -1696,7 +1696,7 @@ function monster(sc){
 /* ---------- 구·문장: 소리 다리 건너기 ---------- */
 function bridge(sc){
   const N=GOAL(),k=kidObj();let n=0;
-  const who=k&&k.av?`<img src="img/ui/kid_${k.av}.webp" alt="">`:'<img src="img/words/r037.webp" alt="">';
+  const who=k&&k.av?`<img src="img/ui/kid_${k.av}.webp" alt="">`:'<img src="img/words/r037.webp" alt="" style="transform:scaleX(-1)">';
   sc.innerHTML=`<div class="river"><img class="goal" src="img/ui/goal.webp" alt="">
     <div class="planks">${Array.from({length:N},(_,i)=>`<button class="plank${i?'':' nx'}" aria-label="다리 판자"></button>`).join('')}</div><div class="walker" style="left:9%">${who}</div></div>`;
   const ps=[...sc.querySelectorAll('.plank')],w=sc.querySelector('.walker');
