@@ -324,18 +324,18 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .mpanel{position:fixed;inset:0;z-index:40;background:rgba(40,30,10,.45);display:grid;place-items:center;padding:14px}
 .mpanel .story{background:var(--bg,#fff3c4);border-radius:26px;padding:14px;max-height:96vh;overflow:auto}
 /* 소리 다리 건너기 */
-.river{position:relative;width:min(760px,96vw);height:min(400px,56vh);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#cdeeff 0 34%,#7cc6fe 34% 80%,#cdeeff 80%);overflow:hidden;box-shadow:0 7px 0 var(--line)}
+.river{position:relative;width:min(760px,96vw,calc(60vh*16/9));aspect-ratio:16/9;border:4px solid var(--line);border-radius:28px;background:url(img/ui/river.webp) center/cover;overflow:hidden;box-shadow:0 7px 0 var(--line)}
 .river .bank{position:absolute;top:24%;bottom:0;width:13%;background:#a8dc8f;border:4px solid var(--line);border-bottom:0}
 .river .bank.l{left:-4px;border-radius:0 30px 0 0}.river .bank.r{right:-4px;border-radius:30px 0 0 0}
-.river .goal{position:absolute;right:1%;top:4%;width:12%;min-width:56px}
+.river .goal{position:absolute;right:4%;top:14%;width:11%;min-width:50px}
 .river .wave{position:absolute;left:0;right:0;height:10px;border-top:4px dashed #ffffffaa}
-.planks{position:absolute;left:12%;right:12%;top:40%;display:flex;gap:2px}
+.planks{position:absolute;left:21.5%;right:21.5%;top:40%;display:flex;gap:2px}
 .plank{flex:1;height:clamp(40px,7vh,58px);border:3px dashed #ffffffcc;border-radius:8px;background:transparent;padding:0}
 .plank.set{border:0;background:url(img/ui/plank_v.webp) center/100% 100% no-repeat;box-shadow:none;animation:pl .35s}
 @keyframes pl{from{translate:0 -40px;opacity:0}}
 .plank.nx{border-color:#ffe066;animation:blink 1s infinite}
 @keyframes blink{50%{background:#ffe06655}}
-.walker{position:absolute;top:calc(40% - 86px);width:74px;height:86px;transition:left .5s;display:flex;align-items:flex-end;justify-content:center}
+.walker{position:absolute;top:calc(40% - 80px);width:74px;height:86px;transition:left .5s;display:flex;align-items:flex-end;justify-content:center}
 .walker img,.walker span{width:74px;font-size:60px;line-height:1;animation:bob 1.6s ease-in-out infinite}
 .walker.hop img,.walker.hop span{animation:mhop .5s}
 .rgo{position:absolute;left:50%;bottom:6%;transform:translateX(-50%)}
@@ -1696,12 +1696,12 @@ function monster(sc){
 /* ---------- 구·문장: 소리 다리 건너기 ---------- */
 function bridge(sc){
   const N=GOAL(),k=kidObj();let n=0;
-  const who=k&&k.av?`<img src="img/ui/kid_${k.av}.webp" alt="">`:'<span>🐰</span>';
-  sc.innerHTML=`<div class="river"><span class="wave" style="top:56%"></span><span class="wave" style="top:68%;left:20%"></span><span class="bank l"></span><span class="bank r"></span><img class="goal" src="img/ui/goal.webp" alt="">
-    <div class="planks">${Array.from({length:N},(_,i)=>`<button class="plank${i?'':' nx'}" aria-label="다리 판자"></button>`).join('')}</div><div class="walker" style="left:2%">${who}</div></div>`;
+  const who=k&&k.av?`<img src="img/ui/kid_${k.av}.webp" alt="">`:'<img src="img/words/r037.webp" alt="">';
+  sc.innerHTML=`<div class="river"><img class="goal" src="img/ui/goal.webp" alt="">
+    <div class="planks">${Array.from({length:N},(_,i)=>`<button class="plank${i?'':' nx'}" aria-label="다리 판자"></button>`).join('')}</div><div class="walker" style="left:9%">${who}</div></div>`;
   const ps=[...sc.querySelectorAll('.plank')],w=sc.querySelector('.walker');
   const move=()=>{const r=sc.querySelector('.planks').getBoundingClientRect(),b=sc.querySelector('.river').getBoundingClientRect();
-    const x=n>=N?b.width*.87:n===0?b.width*.02:(ps[n-1].getBoundingClientRect().left+ps[n-1].offsetWidth/2-b.left-37);w.style.left=x+'px';w.classList.remove('hop');void w.offsetWidth;w.classList.add('hop')};
+    const x=n>=N?b.width*.8:n===0?b.width*.09:(ps[n-1].getBoundingClientRect().left+ps[n-1].offsetWidth/2-b.left-37);w.style.left=x+'px';w.classList.remove('hop');void w.offsetWidth;w.classList.add('hop')};
   sc.onclick=e=>{const p=e.target.closest('.plank.nx');if(!p||pend)return;
     judge(next(),()=>{p.classList.remove('nx');p.classList.add('set');n++;tone(523+n*30,.12,'triangle');later(move,250);if(ps[n])ps[n].classList.add('nx');
       if(n>=N)later(()=>{hint('건넜어요!');tone(1046,.3,'triangle')},700)})};
