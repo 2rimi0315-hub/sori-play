@@ -323,6 +323,33 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .mcard.ok{opacity:.55}
 .mpanel{position:fixed;inset:0;z-index:40;background:rgba(40,30,10,.45);display:grid;place-items:center;padding:14px}
 .mpanel .story{background:var(--bg,#fff3c4);border-radius:26px;padding:14px;max-height:96vh;overflow:auto}
+/* 문장: 같은 그림 찾기 */
+.mcard .fr.wf{display:grid;place-items:center;background:#fffdf4}
+.mcard .fr.wf .wimg{width:78%;height:78%;object-fit:contain}
+/* 이야기: 모래 속 장면 찾기 + 순서 맞추기 */
+.dig{width:min(820px,100%);display:grid;gap:10px;justify-items:center}
+.dgrid{width:100%;display:grid;gap:12px;grid-template-columns:repeat(var(--dc),1fr)}
+.dcard{position:relative;aspect-ratio:4/3;border:4px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 0 var(--line);background:#fdf0d5;touch-action:none}
+.dcard .cut{width:100%;height:100%;border:0;border-radius:0;aspect-ratio:auto}
+.dcard canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;transition:opacity .5s;touch-action:none}
+.dcard.open canvas{opacity:0;pointer-events:none}
+.dcard.got{box-shadow:0 0 0 5px #6fd49a,0 5px 0 var(--line)}
+.dcard.got:after{content:"✓";position:absolute;right:8px;top:4px;font:700 28px Jua,sans-serif;color:#2f8f57;text-shadow:0 0 4px #fff}
+.ord{width:min(860px,100%);display:grid;gap:14px;justify-items:center}
+.ord h3{margin:0;font:24px Jua,sans-serif}
+.oslots,.opool{width:100%;display:grid;gap:10px;grid-template-columns:repeat(var(--oc),1fr)}
+.oslot{position:relative;aspect-ratio:4/3;border:4px dashed #c9a96a;border-radius:16px;background:#fffdf4;padding:0;display:grid;place-items:center}
+.oslot>b{position:absolute;left:8px;top:4px;z-index:2;width:30px;height:30px;border-radius:50%;background:var(--line);color:#fff;font:18px/30px Jua,sans-serif;text-align:center}
+.oslot.fill{border-style:solid;border-color:var(--line)}
+.oslot.ok{border-color:#2f8f57;box-shadow:0 0 0 4px #6fd49a}
+.oslot .cut,.ocard .cut{width:100%;height:100%;border:0;border-radius:12px;aspect-ratio:auto}
+.ocard{aspect-ratio:4/3;border:4px solid var(--line);border-radius:16px;padding:0;overflow:hidden;background:#fdf0d5;box-shadow:0 5px 0 var(--line)}
+.ocard.sel{outline:5px solid #ffd166;transform:translateY(-4px)}
+.ocard.gone{visibility:hidden}
+.oslot.bad,.ocard.bad{animation:shk .4s}
+.ord .strip .cut{width:clamp(90px,17vw,170px)}
+.qcut{background:#ffd166!important;display:grid;place-items:center}.qcut b{font:700 clamp(26px,5vw,44px) Jua,sans-serif}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 /* 소리 다리 건너기 */
 .river{position:relative;width:min(760px,96vw,calc(60vh*16/9));aspect-ratio:16/9;border:4px solid var(--line);border-radius:28px;background:url(img/ui/river.webp) center/cover;overflow:hidden;box-shadow:0 7px 0 var(--line)}
 .river .bank{position:absolute;top:24%;bottom:0;width:13%;background:#a8dc8f;border:4px solid var(--line);border-bottom:0}
@@ -1353,6 +1380,75 @@ function memory(sc){
         else later(()=>{a.classList.remove('up');b.classList.remove('up');lock=false},1000)}};
   });
 }
+/* ---------- 문장: 같은 그림 찾기 ---------- */
+function smemory(sc){
+  const round=()=>{const P=Math.min(4,GOAL()-g.got.length);if(P<=0)return;const its=Array.from({length:P},()=>next()),deck=[...its.keys(),...its.keys()].sort(()=>Math.random()-.5);let open=[],lock=false,left=P;
+    sc.innerHTML=`<div class="mem" style="--mc:4">${deck.map((k,i)=>`<button class="mcard" data-k="${k}" aria-label="카드"><span class="in"><span class="bk"><span><i style="background:#ff8f85"></i><i style="background:#ffd166"></i><i style="background:#6fd49a"></i></span></span><span class="fr wf">${pic(its[k])}</span></span></button>`).join('')}</div>`;
+    sc.onclick=e=>{const c=e.target.closest('.mcard');if(!c||lock||pend||c.classList.contains('up')||c.classList.contains('ok'))return;
+      c.classList.add('up');tone(520,.06);open.push(c);
+      if(open.length===2){lock=true;const [a,b]=open;open=[];
+        if(a.dataset.k===b.dataset.k){later(()=>{a.classList.add('ok');b.classList.add('ok');tone(880,.15,'triangle');lock=false;
+            judge(its[+a.dataset.k],()=>{left--;if(left<=0&&g.got.length<GOAL())later(round,700)})},600)}
+        else later(()=>{a.classList.remove('up');b.classList.remove('up');lock=false},1000)}}};
+  round();
+}
+/* ---------- 이야기: 모래 속 장면 찾기 → 순서 맞추기 ---------- */
+function sayPanel(sc,s,k,done){const x=s.l[k];const d=document.createElement('div');d.className='mpanel';
+  d.innerHTML=`<div class="story"><div class="page flip">${cutH(x,'big',0)}<p class="pt">${hl(x.t)}</p><span class="pn">${esc(s.title)}</span></div>${sbtns('⭕ 잘 말했어요')}</div>`;sc.appendChild(d);
+  d.onclick=e=>{e.stopPropagation();const cb=e.target.closest('[data-cue]'),b=cb||e.target.closest('[data-a]');if(!b)return;const a=cb?'cueok':b.dataset.a;
+    if(a==='say')say(x.t);else if(a==='cue'){const q=d.querySelector('[data-cuebox]');if(q)q.hidden=!q.hidden}
+    else if(a==='again'){rec(x,false);boo();wiggle(d.querySelector('.page'))}
+    else{rec(x,a==='ok'?true:a==='cueok'?'C':null,cb&&cb.dataset.cue);if(a==='ok'||a==='cueok')cheer();d.remove();done()}}}
+function order(sc){
+  pickStory(sc,s=>{
+    const n=s.l.length,pos=[...s.l.keys()].sort(()=>Math.random()-.5);let got=0;
+    sc.innerHTML=`<div class="dig"><div class="dgrid" style="--dc:${n===4?2:3}">${pos.map(k=>`<div class="dcard" data-k="${k}">${cutH(s.l[k],'')}<canvas></canvas></div>`).join('')}</div></div>`;
+    hint('모래를 문질러서 숨은 장면을 찾아요!');sc.onclick=null;
+    sc.querySelectorAll('.dcard').forEach(card=>{const cv=card.querySelector('canvas'),r=card.getBoundingClientRect(),W=cv.width=Math.round(r.width),H=cv.height=Math.round(r.height),c=cv.getContext('2d');
+      c.fillStyle='#e9cf98';c.fillRect(0,0,W,H);for(let i=0;i<W*H/90;i++){c.fillStyle=['#d9b97a','#f3dfb0','#caa765'][i%3];c.beginPath();c.arc(Math.random()*W,Math.random()*H,1+Math.random()*2.2,0,7);c.fill()}
+      c.font=`${Math.round(H*.32)}px serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('🐚',W*.22,H*.3);c.fillText('⭐',W*.78,H*.72);
+      let done=false,cnt=0;const R=Math.max(22,W*.09);
+      const dig=e=>{if(done||sc.querySelector('.mpanel'))return;const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;
+        c.globalCompositeOperation='destination-out';c.beginPath();c.arc(x,y,R,0,7);c.fill();c.globalCompositeOperation='source-over';
+        if(++cnt%6===0){tone(180+Math.random()*60,.03,'triangle');const d=c.getImageData(0,0,W,H).data;let z=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<20)z++}
+          if(z/t>.5){done=true;card.classList.add('open');tone(880,.15,'triangle');later(()=>sayPanel(sc,s,+card.dataset.k,()=>{card.classList.add('got');got++;
+            if(got>=n)later(()=>arrange(sc,s),700);else hint('다른 모래도 문질러 봐요!')}),400)}}};
+      cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);dig(e)};cv.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')dig(e)}});
+  });
+}
+function arrange(sc,s){
+  const n=s.l.length,pool=[...s.l.keys()].sort(()=>Math.random()-.5),slot=Array(n).fill(null);let sel=null;
+  hint('장면을 고른 다음, 들어갈 칸을 눌러요!');
+  const draw=()=>{sc.innerHTML=`<div class="ord"><h3>순서대로 놓아 봐요</h3><div class="oslots" style="--oc:${n===4?4:3}">${slot.map((k,i)=>`<button class="oslot${k!=null?' fill':''}${k===i?'':''}" data-s="${i}"><b>${i+1}</b>${k!=null?cutH(s.l[k],''):''}</button>`).join('')}</div>
+    <div class="opool" style="--oc:${n===4?4:3}">${pool.map(k=>`<button class="ocard${slot.includes(k)?' gone':''}${sel===k?' sel':''}" data-k="${k}">${cutH(s.l[k],'')}</button>`).join('')}</div></div>`};
+  draw();
+  sc.onclick=e=>{const c=e.target.closest('.ocard'),t=e.target.closest('.oslot');
+    if(c&&!c.classList.contains('gone')){sel=+c.dataset.k;tone(520,.05);draw();return}
+    if(t){const i=+t.dataset.s;if(sc.dataset.done)return;
+      if(sel==null){if(slot[i]!=null){slot[i]=null;draw()}return}
+      slot[i]=sel;sel=null;tone(660,.06);draw();
+      if(slot.every(x=>x!=null)){const bad=slot.map((k,i)=>k!==i?i:-1).filter(i=>i>=0);
+        if(!bad.length){sc.dataset.done='1';sc.querySelectorAll('.oslot').forEach(x=>x.classList.add('ok'));cheer();hint('순서를 다 맞혔어요!');later(()=>{delete sc.dataset.done;retell(sc,s)},1600)}
+        else{boo();sc.querySelectorAll('.oslot').forEach((x,i)=>{if(bad.includes(i))x.classList.add('bad');else x.classList.add('ok')});
+          later(()=>{bad.forEach(i=>slot[i]=null);draw();sc.querySelectorAll('.oslot').forEach((x,i)=>{if(slot[i]!=null)x.classList.add('ok')});hint('빈칸에 들어갈 장면을 다시 찾아봐요!')},800)}}}};
+}
+/* ---------- 이야기: 다음 장면 고르기 ---------- */
+function predict(sc){
+  pickStory(sc,s=>{
+    const n=s.l.length,others=items('s').filter(x=>x.title!==s.title.replace(/ \(\d컷\)$/,'')).flatMap(x=>x['c'+n]);let i=0;
+    const draw=()=>{const strip=s.l.slice(0,i).map((c,k)=>cutH(c,'',k+1)).join('');
+      if(i===0){sc.innerHTML=`<div class="story"><div class="strip">${strip}</div></div>`;sayPanel(sc,s,0,()=>{i=1;draw()});hint('첫 장면을 말해 봐요!');return}
+      const later2=s.l.slice(i+1),opts=[i];if(later2.length)opts.push('L'+(i+1+Math.floor(Math.random()*later2.length)));if(others.length)opts.push('O'+Math.floor(Math.random()*others.length));
+      while(opts.length<3&&later2.length>1){const c='L'+(i+1+Math.floor(Math.random()*later2.length));if(!opts.includes(c))opts.push(c)}
+      opts.sort(()=>Math.random()-.5);const cutOf=o=>typeof o==='number'?s.l[o]:o[0]==='L'?s.l[+o.slice(1)]:others[+o.slice(1)];
+      sc.innerHTML=`<div class="ord"><div class="strip">${strip}<div class="cut qcut"><b>?</b></div></div><h3>다음엔 어떻게 될까요?</h3><div class="opool" style="--oc:${opts.length}">${opts.map(o=>`<button class="ocard" data-o="${o}">${cutH(cutOf(o),'')}</button>`).join('')}</div></div>`;
+      hint('다음 장면을 골라 봐요!')};
+    sc.onclick=e=>{if(sc.querySelector('.mpanel'))return;const c=e.target.closest('.ocard');if(!c)return;
+      if(c.dataset.o===String(i)){c.classList.add('sel');tone(880,.15,'triangle');later(()=>sayPanel(sc,s,i,()=>{i++;if(i<n)draw();else{hint('이야기를 다 만들었어요!');later(()=>retell(sc,s),600)}}),400)}
+      else{boo();c.classList.add('bad');later(()=>c.classList.remove('bad'),500);hint('음, 그 다음에 일어날 일은 뭘까요?')}};
+    draw();
+  });
+}
 
 const GM={
  gacha:{name:'소리 뽑기',desc:'손잡이를 돌려 캡슐을 뽑아요',art:'<span class="mini"></span>',c:'#ffd166',bag:'모은 캡슐',hint:'손잡이를 돌려요!',start:gacha},
@@ -1363,7 +1459,10 @@ const GM={
  hide:{name:'숲속 숨은 그림',desc:'나무 뒤에 숨은 그림을 찾아요',art:'🌳',c:'#bfe8a8',bag:'찾은 그림',hint:'나무를 눌러 찾아봐요!',start:hide},
  book:{name:'소리 그림책',desc:'한 컷씩 말하고 넘겨요',art:'📖',c:'#ff8fa3',hint:'',start:book},
  train:{name:'소리 기차 여행',desc:'역마다 한 컷씩 말해요',art:'🚂',c:'#c3a6ff',hint:'',start:train},
- memory:{name:'같은 그림 찾기',desc:'같은 장면 카드 두 장을 찾고 그 장면을 말해요',art:'🃏',ui:'memory',c:'#ffe3c9',hint:'',start:memory,isNew:1}};
+ memory:{name:'같은 그림 찾기',desc:'같은 장면 카드 두 장을 찾고 그 장면을 말해요',art:'🃏',ui:'memory',c:'#ffe3c9',hint:'',start:memory,isNew:1},
+ smemory:{name:'같은 그림 찾기',desc:'같은 그림 두 장을 찾고 문장을 말해요',art:'🃏',ui:'smemory',c:'#ffe3c9',bag:'찾은 그림',hint:'카드 두 장을 뒤집어 같은 그림을 찾아요!',start:smemory,isNew:1},
+ predict:{name:'다음 장면 고르기',desc:'다음에 일어날 장면을 골라 이야기를 이어 가요',art:'❓',ui:'predict',c:'#fff0bf',hint:'',start:predict,isNew:1},
+ order:{name:'모래 속 장면 찾기',desc:'모래를 문질러 장면을 찾고, 순서대로 놓아요',art:'🏖️',ui:'order',c:'#f6e3b4',hint:'',start:order,isNew:1}};
 function chips(id,opts,on,set,cb){$(id).innerHTML=opts.map(([v,t])=>`<button data-v="${esc(v)}" aria-pressed="${on(v)}">${t}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);cb()})}
 function tgtChips(T,ids,cb,story){
   const G=grp(T.g);
@@ -1770,7 +1869,7 @@ const LVS=[{lv:'무의미',k:'x',c:'#efe3fb',d:'#8a6bc9',img:'r206',desc:'1~2음
  {lv:'구',k:'p',c:'#fff0bf',d:'#b9862a',img:'r022',desc:'두 낱말로 된 구를 말해요.'},
  {lv:'문장',k:'n',c:'#e1f2dc',d:'#3f8f55',img:'r083',desc:'짧은 문장을 말해요.'},
  {lv:'이야기',k:'s',c:'#dfe9f7',d:'#4f7fb8',img:'r277',desc:'장면이 이어지는 4컷·6컷 그림 이야기를 말해요.'}];
-const lvGames=L=>({s:['book','train','memory'],x:['alien','monster'],p:['bridge','cake'],n:['rocket','post']})[L.k]||WGAMES;
+const lvGames=L=>({s:['book','train','order','predict'],x:['alien','monster'],p:['bridge','cake'],n:['rocket','post','smemory']})[L.k]||WGAMES;
 let curLv=1,PO=null;
 const imgT=(w,e)=>{const id=WIMG[w];return id?`<img src="img/words/${id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${esc(e||'⭐')}'))">`:(e||'⭐')};
 function view(v){$('home').style.display=v==='home'?'':'none';['menu','game','sheet','phon','posi'].forEach(x=>$(x).classList.toggle('on',x===v));window.scrollTo(0,0)}
