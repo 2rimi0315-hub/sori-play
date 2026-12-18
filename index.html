@@ -327,11 +327,11 @@ button:focus-visible{outline:4px solid var(--ok);outline-offset:3px}
 .river{position:relative;width:min(760px,96vw);height:min(400px,56vh);border:4px solid var(--line);border-radius:28px;background:linear-gradient(#cdeeff 0 34%,#7cc6fe 34% 80%,#cdeeff 80%);overflow:hidden;box-shadow:0 7px 0 var(--line)}
 .river .bank{position:absolute;top:24%;bottom:0;width:13%;background:#a8dc8f;border:4px solid var(--line);border-bottom:0}
 .river .bank.l{left:-4px;border-radius:0 30px 0 0}.river .bank.r{right:-4px;border-radius:30px 0 0 0}
-.river .flag{position:absolute;right:3%;top:8%;font-size:40px}
+.river .goal{position:absolute;right:1%;top:4%;width:12%;min-width:56px}
 .river .wave{position:absolute;left:0;right:0;height:10px;border-top:4px dashed #ffffffaa}
-.planks{position:absolute;left:12%;right:12%;top:40%;display:flex;gap:4px}
-.plank{flex:1;height:34px;border:3px dashed #ffffffcc;border-radius:8px;background:transparent;padding:0}
-.plank.set{border:3px solid var(--line);background:#c98d5a;box-shadow:inset 0 -6px 0 #a96f40;animation:pl .35s}
+.planks{position:absolute;left:12%;right:12%;top:40%;display:flex;gap:2px}
+.plank{flex:1;height:clamp(40px,7vh,58px);border:3px dashed #ffffffcc;border-radius:8px;background:transparent;padding:0}
+.plank.set{border:0;background:url(img/ui/plank_v.webp) center/100% 100% no-repeat;box-shadow:none;animation:pl .35s}
 @keyframes pl{from{translate:0 -40px;opacity:0}}
 .plank.nx{border-color:#ffe066;animation:blink 1s infinite}
 @keyframes blink{50%{background:#ffe06655}}
@@ -1697,7 +1697,7 @@ function monster(sc){
 function bridge(sc){
   const N=GOAL(),k=kidObj();let n=0;
   const who=k&&k.av?`<img src="img/ui/kid_${k.av}.webp" alt="">`:'<span>🐰</span>';
-  sc.innerHTML=`<div class="river"><span class="wave" style="top:56%"></span><span class="wave" style="top:68%;left:20%"></span><span class="bank l"></span><span class="bank r"></span><span class="flag">🏁</span>
+  sc.innerHTML=`<div class="river"><span class="wave" style="top:56%"></span><span class="wave" style="top:68%;left:20%"></span><span class="bank l"></span><span class="bank r"></span><img class="goal" src="img/ui/goal.webp" alt="">
     <div class="planks">${Array.from({length:N},(_,i)=>`<button class="plank${i?'':' nx'}" aria-label="다리 판자"></button>`).join('')}</div><div class="walker" style="left:2%">${who}</div></div>`;
   const ps=[...sc.querySelectorAll('.plank')],w=sc.querySelector('.walker');
   const move=()=>{const r=sc.querySelector('.planks').getBoundingClientRect(),b=sc.querySelector('.river').getBoundingClientRect();
@@ -1761,7 +1761,7 @@ Object.assign(GM,{
  monster:{name:'몬스터 이름 짓기',desc:'이름을 세 번 불러 주면 몬스터가 자라요',art:'👾',ui:'monster',c:'#e1f5d6',bag:'부른 이름',hint:'몬스터 이름을 불러 줘요!',start:monster,isNew:1},
  bridge:{name:'소리 다리 건너기',desc:'말할 때마다 다리 판자를 놓아요',art:'🌉',ui:'bridge',c:'#d6ecfb',bag:'놓은 판자',hint:'반짝이는 판자를 눌러요!',start:bridge,isNew:1,endDelay:1700},
  garden:{name:'말 꽃밭',desc:'말하면 꽃이 피어요',art:'🌷',ui:'garden',c:'#fde2ec',bag:'피운 꽃',hint:'흙을 눌러 씨앗을 심어요!',start:garden,isNew:1},
- cake:{name:'케이크 쌓기',desc:'말할 때마다 케이크가 한 층씩 올라가요',art:'🎂',pic:'케이크',c:'#ffe3ec',bag:'올린 조각',hint:'하나 올리기를 눌러요!',start:cake,isNew:1,endDelay:2000},
+ cake:{name:'케이크 쌓기',desc:'말할 때마다 케이크가 한 층씩 올라가요',art:'🎂',ui:'cake',c:'#ffe3ec',bag:'올린 조각',hint:'하나 올리기를 눌러요!',start:cake,isNew:1,endDelay:2000},
  rocket:{name:'로켓 발사',desc:'문장을 말하면 연료가 차고, 다 차면 발사!',art:'🚀',pic:'로켓',c:'#dfe9f7',bag:'넣은 연료',hint:'연료 넣기를 눌러요!',start:rocket,isNew:1,endDelay:4300},
  post:{name:'소리 우체부',desc:'문장을 말하고 집집마다 편지를 배달해요',art:'✉️',pic:'우체통',c:'#ffe3c9',bag:'배달한 편지',hint:'반짝이는 집을 눌러요!',start:post,isNew:1}});
 
